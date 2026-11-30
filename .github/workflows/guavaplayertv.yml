@@ -26,19 +26,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'   # matches gradle/gradle-daemon-jvm.properties
+          java-version: '25'   # matches gradle/gradle-daemon-jvm.properties (toolchainVersion=25)
 
       # The ubuntu runner ships the Android SDK (ANDROID_HOME); AGP fetches any missing platform.
       # android-actions/setup-android@v3 currently fails on this runner image, so it is not used.
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Compute version
         id: ver
@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload APK artifact
         if: steps.sign.outputs.signed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: GuavaplayerTV-0.1.${{ steps.ver.outputs.n }}
           path: dist/GuavaplayerTV.apk
@@ -98,8 +98,9 @@ jobs:
           cat dist/RELEASE_NOTES.md
 
       - name: Publish GitHub Release
-        if: steps.sign.outputs.signed == 'true'
-        uses: softprops/action-gh-release@v2
+        # Only main publishes: a manual run on another branch is a compile check (APK as an artifact).
+        if: steps.sign.outputs.signed == 'true' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v0.1.${{ steps.ver.outputs.n }}
           name: GuavaplayerTV build-${{ steps.ver.outputs.n }}

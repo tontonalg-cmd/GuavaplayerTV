@@ -5,7 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
-import tv.own.owntv.features.settings.data.SettingsRepository
+import tv.own.owntv.core.menu.MenuLayout
+import tv.own.owntv.core.menu.arrange
+import tv.own.owntv.core.model.ContentMenu
+import tv.own.owntv.core.settings.SettingsRepository
 
 /**
  * One action in a long-press content menu — Live channel, movie, series or episode.
@@ -29,39 +32,25 @@ data class MenuAction(
     val onClick: () -> Unit,
 )
 
-/** The four long-press menus, each with its own saved order. The name is the storage key — do not rename. */
-enum class ContentMenu { LIVE, MOVIE, SERIES, EPISODE }
+/** A menu's actions as the popup draws them, and whether to draw its group headings. */
+data class ArrangedMenu(val actions: List<MenuAction>, val headings: Boolean)
 
 /**
- * Put [actions] into the user's saved [order].
+ * [actions] in the order the user arranged [menu] into, without the ones they hid. The menus read the
+ * setting themselves rather than have it threaded down through four screens and their view models.
  *
- * Two rules, and both matter more than they look:
- * - a saved key that no longer exists is ignored, so an order saved by an older release never drops
- *   an action or crashes;
- * - an action the saved order has never heard of keeps its shipped position relative to the other
- *   unknown ones and is appended, so an action added by a *newer* release still shows up for someone
- *   who arranged their menu months ago.
- *
- * An empty [order] returns [actions] unchanged, which is the shipped order.
- */
-/**
- * [actions] in the order the user arranged [menu] into. The menus read the setting themselves rather
- * than have it threaded down through four screens and their view models.
+ * The rule itself is core's, so both apps arrange the same saved keys the same way. Group headings
+ * are drawn only in the shipped order: a heading names a run of related actions, and a rearranged
+ * menu has none.
  */
 @Composable
-fun arranged(menu: ContentMenu, actions: List<MenuAction>): List<MenuAction> {
+fun arranged(menu: ContentMenu, actions: List<MenuAction>): ArrangedMenu {
     val settings: SettingsRepository = koinInject()
-    val order by remember(menu) { settings.menuOrder(menu.name.lowercase()) }
-        .collectAsStateWithLifecycle(emptyList())
-    return applyMenuOrder(actions, order)
-}
-
-fun applyMenuOrder(actions: List<MenuAction>, order: List<String>): List<MenuAction> =
-    applyMenuOrder(actions, order) { it.key }
-
-/** [applyMenuOrder] over anything with a key — the settings screen arranges plain keys, not actions. */
-fun <T> applyMenuOrder(items: List<T>, order: List<String>, key: (T) -> String): List<T> {
-    if (order.isEmpty()) return items
-    val byKey = items.associateBy(key)
-    return order.mapNotNull { byKey[it] } + items.filterNot { key(it) in order }
+    val layout by remember(menu) { settings.menuLayout(menu) }.collectAsStateWithLifecycle(MenuLayout())
+    val gate: tv.own.owntv.features.settings.lock.MenuChangeGate = koinInject()
+    // The organising actions ask for the Settings PIN first when its long-press switch is on.
+    val guarded = actions.map { action ->
+        if (action.key in tv.own.owntv.core.categorylock.GUARDED_MENU_ACTIONS) action.copy(onClick = { gate.run(action.onClick) }) else action
+    }
+    return ArrangedMenu(arrange(menu, guarded, layout) { it.key }, layout.isShippedOrder(menu))
 }

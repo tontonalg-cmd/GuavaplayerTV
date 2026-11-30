@@ -1,6 +1,5 @@
 package tv.own.owntv.features.profiles
 
-import kotlinx.coroutines.flow.first
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -9,24 +8,38 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.dao.ProfileDao
-import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.entity.ProfileEntity
-import tv.own.owntv.core.database.entity.ProfileSourceCrossRef
-import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.profile.ProfileManager
 import tv.own.owntv.core.util.Pin
-import tv.own.owntv.features.settings.data.SettingsRepository
+import tv.own.owntv.core.settings.SettingsRepository
 
 /**
- * Phase 6.5 — profile creation/switching and the launch gate's data. Shared by the "Who's watching?"
- * gate and the Settings → Profiles management screen.
+ * Profile creation/switching and the launch gate's data. Shared by the "Who's watching?"
+ * gate and the Settings › Profile page.
  */
 class ProfilesViewModel(
     private val profileDao: ProfileDao,
-    private val sourceDao: SourceDao,
     private val settings: SettingsRepository,
-    private val launcherIntegrationRepository: LauncherIntegrationRepository,
-    private val openSubtitlesAccounts: tv.own.owntv.core.subtitles.OpenSubtitlesAccountManager,
+    private val manager: ProfileManager,
+    private val protection: tv.own.owntv.core.profile.ProfileProtection,
 ) : ViewModel() {
+
+    /**
+     * Whether changing [profile] from the profile in use ([activeId]) needs one of its PINs first: it
+     * has a profile lock or a Settings lock, and it is not the one in use.
+     */
+    suspend fun changeNeedsPin(profile: ProfileEntity, activeId: Long): Boolean =
+        profile.id != activeId && protection.isProtected(profile)
+
+    /** A protected profile's profile PIN or Settings PIN. */
+    suspend fun verifyProtected(profile: ProfileEntity, pin: String) = protection.verify(profile, pin)
+
+    /** Whether [profileId] may download (Settings › Profile › the profile › Allow downloads). */
+    fun downloadsAllowed(profileId: Long): kotlinx.coroutines.flow.Flow<Boolean> = settings.downloadsAllowed(profileId)
+
+    fun setDownloadsAllowed(profileId: Long, allowed: Boolean) {
+        viewModelScope.launch { settings.setDownloadsAllowed(profileId, allowed) }
+    }
 
     // Eagerly on purpose: MainActivity's splash gate blocks the first frame on this list, so the
     // query has to start when the ViewModel is built, not on first collection inside composition.
@@ -53,55 +66,53 @@ class ProfilesViewModel(
     /** Make [profile] active (routes the app into the shell) once the preference write commits. */
     fun switchTo(profile: ProfileEntity, onSwitched: () -> Unit = {}) {
         viewModelScope.launch {
-            settings.setActiveProfile(profile.id)
+            manager.switchTo(profile.id)
             onSwitched()
         }
     }
 
-    fun verifyPin(profile: ProfileEntity, pin: String): Boolean = Pin.verify(pin, profile.pinHash)
+    fun verifyPin(profile: ProfileEntity, pin: String): Boolean = manager.verifyPin(profile, pin)
 
     /**
      * Create a new profile. New profiles inherit the existing sources (single-account, multi-viewer)
-     * so they immediately have content; favorites/history stay per-profile.
+     * so they immediately have content; favorites/history stay per-profile. [picture], when the user
+     * chose one, is stored once the profile exists — before that there is no id to store it under.
      */
-    fun create(name: String, avatarId: Int, isKids: Boolean, pin: String?, defaultName: String, onCreated: (Long) -> Unit = {}) {
+    fun create(name: String, avatarId: Int, isKids: Boolean, pin: String?, defaultName: String, picture: java.io.File? = null, onCreated: (Long) -> Unit = {}) {
         viewModelScope.launch {
-            val id = profileDao.insert(
-                ProfileEntity(
-                    name = name.ifBlank { defaultName },
-                    avatarColor = 0,
-                    avatarId = avatarId,
-                    isKids = isKids,
-                    pinHash = pin?.takeIf { it.isNotBlank() }?.let { Pin.hash(it) },
-                ),
-            )
-            // Link every existing source to the new profile.
-            sourceDao.observeForProfileOnceLinked(id)
+            val id = manager.create(name, avatarId, isKids, pin, defaultName)
+            if (picture != null) setPictureNow(id, picture)
             onCreated(id)
         }
     }
 
-    /** Apply edits from the editor dialog. [pin]: null = keep the existing PIN, "" = remove it. */
+    /** Give the profile [profileId] the picture in [source]; core copies and scales it. */
+    fun setPicture(profileId: Long, source: java.io.File) {
+        viewModelScope.launch { setPictureNow(profileId, source) }
+    }
+
+    /** Drop [profileId]'s own picture; the drawn tile it already had comes back. */
+    fun clearPicture(profileId: Long) {
+        viewModelScope.launch { profileDao.getById(profileId)?.let { manager.clearCustomAvatar(it) } }
+    }
+
+    // Read fresh by id rather than taking a caller's entity: the picture is written as a copy of the
+    // whole row, so a stale one would put back whatever the editor has just changed.
+    private suspend fun setPictureNow(profileId: Long, source: java.io.File) {
+        profileDao.getById(profileId)?.let { manager.setCustomAvatar(it, source) }
+    }
+
+    /**
+     * Apply edits from the editor dialog. [pin]: null = keep the existing PIN, "" = remove it.
+     * Edits the row as it is now, not [profile]: a picture chosen while the dialog was open has
+     * already been written, and the dialog's copy would put the old one back.
+     */
     fun edit(profile: ProfileEntity, name: String, avatarId: Int, isKids: Boolean, pin: String?) {
-        viewModelScope.launch {
-            val pinHash = when {
-                pin == null -> profile.pinHash
-                pin.isEmpty() -> null
-                else -> Pin.hash(pin)
-            }
-            profileDao.update(profile.copy(name = name.ifBlank { profile.name }, avatarId = avatarId, isKids = isKids, pinHash = pinHash))
-            if (profile.isKids != isKids) {
-                launcherIntegrationRepository.refreshProfile(profile.id, allowBrowsableRequest = false)
-            }
-        }
+        viewModelScope.launch { manager.edit(profileDao.getById(profile.id) ?: profile, name, avatarId, isKids, pin) }
     }
 
     fun rename(profile: ProfileEntity, name: String) {
         viewModelScope.launch { profileDao.update(profile.copy(name = name.ifBlank { profile.name })) }
-    }
-
-    fun setKids(profile: ProfileEntity, isKids: Boolean) {
-        viewModelScope.launch { profileDao.update(profile.copy(isKids = isKids)) }
     }
 
     fun setPin(profile: ProfileEntity, pin: String?) {
@@ -109,20 +120,7 @@ class ProfilesViewModel(
     }
 
     fun delete(profile: ProfileEntity) {
-        viewModelScope.launch {
-            // Never delete the last profile.
-            if (profileDao.count() <= 1) return@launch
-            val activeProfileId = settings.activeProfileId.first()
-            val remainingProfileId = profileDao.getAllOnce().firstOrNull { it.id != profile.id }?.id
-            runCatching { launcherIntegrationRepository.clearProfile(profile.id) }
-            // Deleting a profile permanently erases its stored OpenSubtitles login (subtitle plan §5.5).
-            openSubtitlesAccounts.eraseFor(profile.id)
-            settings.setStartupChannel(profile.id, null)
-            profileDao.delete(profile)
-            if (activeProfileId == profile.id) {
-                settings.setActiveProfile(remainingProfileId ?: -1L)
-            }
-        }
+        viewModelScope.launch { manager.delete(profile) }
     }
 }
 
@@ -144,20 +142,14 @@ internal fun shellMayCompose(
     activeProfileId: Long?,
     authenticatedProfileId: Long?,
     gateRequired: Boolean,
-): Boolean {
-    val loaded = profileState as? ProfileLoadState.Loaded ?: return false
-    val active = activeProfileId ?: return false
-    if (active < 0L || loaded.profiles.none { it.id == active }) return false
-    return !gateRequired || authenticatedProfileId == active
-}
+): Boolean = tv.own.owntv.core.profile.shellMayCompose(
+    profiles = (profileState as? ProfileLoadState.Loaded)?.profiles,
+    activeProfileId = activeProfileId,
+    authenticatedProfileId = authenticatedProfileId,
+    gateRequired = gateRequired,
+)
 
-/** One unlocked profile enters the shell immediately; all chooser/PIN cases stay gated. */
+/** One unlocked profile enters the shell immediately; all chooser/PIN cases stay gated. Core's rule
+ *  — the phone applies the same one. */
 internal fun profileGateRequired(profiles: List<ProfileEntity>): Boolean =
-    profiles.size > 1 || profiles.singleOrNull()?.pinHash != null
-
-/** Links all currently-known sources to a freshly created profile (helper kept off the entity API). */
-private suspend fun SourceDao.observeForProfileOnceLinked(profileId: Long) {
-    // All sources currently belong to existing profiles; share them with the new one.
-    val allSourceIds = allSourceIds()
-    allSourceIds.forEach { link(ProfileSourceCrossRef(profileId = profileId, sourceId = it)) }
-}
+    tv.own.owntv.core.profile.profileGateRequired(profiles)

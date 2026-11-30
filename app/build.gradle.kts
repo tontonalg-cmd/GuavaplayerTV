@@ -4,6 +4,9 @@ import javax.inject.Inject
 import org.gradle.process.ExecOperations
 
 // Packaged locale qualifiers are read from tools/i18n/locales.json entries where packaged = true.
+// That catalogue is owned by the core repo (ahXN00/OwnTV_Core), which holds the strings; the copy
+// here exists only because Gradle needs the list before any dependency is resolved. Change it there
+// first, then copy it across, or the app will package a locale set core does not translate.
 // The build consumes the ``resourceQualifier`` field specifically (NOT languageTag, NOT weblateCode): a
 // runtime BCP-47 tag fed straight into localeFilters is the bug this schema exists to prevent.
 // Parsing uses groovy.json.JsonSlurper, available on every Gradle build script classpath.
@@ -22,7 +25,7 @@ plugins {
     // Kotlin is provided by AGP 9's built-in Kotlin support. KSP 2.3.6+ is compatible with it.
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.ksp)
-    // Consumes :baselineprofile's output and packages it as baseline.prof (audit ST1).
+    // Consumes :baselineprofile's output and packages it as baseline.prof.
     alias(libs.plugins.baselineprofile)
 }
 
@@ -152,7 +155,7 @@ android {
     buildTypes {
         debug {
             // Pseudolocales (en-XA / ar-XB) are generated for the debug BuildType, NOT androidResources.
-            // They are the Phase 3g QA sweep instrument; localeFilters below would otherwise strip them,
+            // They are the pseudolocale QA instrument; localeFilters below would otherwise strip them,
             // so the debug-only qualifiers are added back via the per-variant API in the androidComponents
             // block at the bottom of this file (see docs/internationalization.md 0b, "Pseudolocales must
             // survive the filter").
@@ -223,8 +226,6 @@ android {
         }
     }
 
-    sourceSets["androidTest"].assets.directories.add("$projectDir/schemas")
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -250,10 +251,6 @@ androidComponents {
 // the `standard` arm APK.
 baselineProfile {
     mergeIntoMain = true
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // --- hardcoded-literal gate ----------------------------------------------------------------
@@ -328,6 +325,8 @@ abstract class VerifyI18nLiterals : DefaultTask() {
 val verifyI18nLiterals = tasks.register<VerifyI18nLiterals>("verifyI18nLiterals") {
     group = "verification"
     description = "Fails the build on user-visible text left hardcoded in Kotlin."
+    // Only :app lives in this repo now. Core's own Kotlin is gated by the identical task in the
+    // core repo, so a literal cannot escape by moving between the two.
     kotlinSources.from(fileTree("src/main/java") { include("**/*.kt") })
     toolInputs.from(
         rootProject.file("tools/i18n/check_hardcoded_strings.py"),
@@ -343,6 +342,15 @@ val verifyI18nLiterals = tasks.register<VerifyI18nLiterals>("verifyI18nLiterals"
 tasks.named("preBuild") { dependsOn(verifyI18nLiterals) }
 
 dependencies {
+    // The shared data/settings/sync module. It lives in its own repository now — see
+    // https://github.com/ahXN00/OwnTV_Core. Set owntv.corePath in ~/.gradle/gradle.properties to
+    // build against its source instead of this pinned version.
+    implementation(libs.owntv.core)
+
+    // The shared playback engine. The TV HUD in app/player/** drives it; it renders nothing itself,
+    // so the mobile shell drives the same engine. Always on the same version as core.
+    implementation(libs.owntv.player.core)
+
     // Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -375,10 +383,10 @@ dependencies {
     // ART on first launch. OwnTV is sideloaded, so without this the bundled profiles never apply.
     implementation(libs.androidx.profileinstaller)
 
-    // Compat splash screen (audit ST3) — branded cold start instead of a blank window.
+    // Compat splash screen — branded cold start instead of a blank window.
     implementation(libs.androidx.core.splashscreen)
 
-    // The recorded startup journey (audit ST1). Regenerate with
+    // The recorded startup journey. Regenerate with
     // `./gradlew :app:generateBaselineProfile` whenever the startup path changes. `mergeIntoMain`
     // collapses the per-variant tasks into that single one; it records against :app's x86_64 flavor
     // (see baselineprofile/build.gradle.kts) because collection needs an API 33+ device.
@@ -395,22 +403,23 @@ dependencies {
     // Networking
     implementation(libs.okhttp)
     implementation(libs.zxing.core) // QR generation for the Remote (companion) add-source flow
-    implementation(libs.juniversalchardet) // local subtitle charset detection (subtitle plan §7.2)
+    implementation(libs.juniversalchardet) // local subtitle charset detection
 
-    // Media playback — libmpv (FFmpeg) engine
-    implementation(libs.libmpv)
+    // Media playback — libmpv (FFmpeg) is NOT declared here. `:player-core` exposes it as `api`, so it
+    // arrives with core, on core's version. Two hosts each naming their own copy is exactly the
+    // duplicate-class / duplicate-.so conflict the swap to OwnTV's own libmpv build ran into.
     // Media3 / ExoPlayer — used ONLY for the VOD + image-subtitle (PGS/VOBSUB/DVB) handoff, where it
     // keeps video zero-copy AND renders bitmap subs on its own layer (mpv's direct path can't). Not a
     // sidecar: mpv is stopped first, so the provider only ever sees one connection.
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls) // HLS (.m3u8) support for the Live preview engine
-    // DASH (.mpd) — the container protected channels use (#115). DefaultMediaSourceFactory only
+    // DASH (.mpd) — the container protected channels use. DefaultMediaSourceFactory only
     // builds a DASH source when this is on the classpath; without it a .mpd fails as "unsupported".
     implementation(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.datasource.okhttp)
 
-    // In-app YouTube trailer playback (plan §7.3) — WebView-backed IFrame player; the only ToS-clean
+    // In-app YouTube trailer playback — WebView-backed IFrame player; the only ToS-clean
     // way to play YouTube trailers inside the app. Falls back to an "Open in YouTube" intent.
     implementation(libs.youtube.player)
 
