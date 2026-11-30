@@ -4,4 +4,18 @@
     <string name="content_search_movies">Search movies…</string>
     <string name="content_search_series">Search series…</string>
     <string name="guava_about_based_on">Based on OwnTV, the open-source player by Ashiq Hasan</string>
+    <!-- Guavaplayer simple mode -->
+    <string name="settings_display_mode">Display mode</string>
+    <string name="settings_display_mode_description">Simple: big tiles, Home / Live TV / Movies / Series only, and the app opens on the last channel. Full: every feature.</string>
+    <string name="settings_display_mode_simple">Simple</string>
+    <string name="settings_display_mode_full">Full</string>
+    <string name="simple_home_good_morning">Good morning!</string>
+    <string name="simple_home_good_afternoon">Good afternoon!</string>
+    <string name="simple_home_good_evening">Good evening!</string>
+    <string name="simple_home_question">What would you like to watch?</string>
+    <string name="simple_home_live_subtitle">All your channels</string>
+    <string name="simple_home_last_channel">Last channel · %1$s</string>
+    <string name="simple_home_movies_subtitle">Movies on demand</string>
+    <string name="simple_home_series_subtitle">Seasons and episodes</string>
+    <string name="simple_home_hint">◀ ▶ to choose · OK to open · hold OK on Live TV to resume</string>
 </resources>

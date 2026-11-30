@@ -279,6 +279,11 @@ fun SettingsScreen(
     }
     val settingsVm: SettingsViewModel = koinViewModel()
     val appIcon by settingsVm.appIcon.collectAsStateWithLifecycle()
+    // Guavaplayer simple mode (per profile, stored by the app: see GuavaSettings).
+    val guavaPid by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>().activeProfileId
+        .collectAsStateWithLifecycle(initialValue = -1L)
+    val guavaSimple by remember(guavaPid) { tv.own.owntv.guava.GuavaSettings.simpleMode(guavaPid) }
+        .collectAsStateWithLifecycle(initialValue = false)
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
     val languageVm: LanguageSettingsViewModel = koinViewModel()
     val currentLocaleTag by languageVm.currentTag.collectAsStateWithLifecycle()
@@ -766,6 +771,14 @@ fun SettingsScreen(
             chipTone = TileTone.PRIMARY,
             focus = startupRowFocus,
             onClick = { saveScroll(); dialogReturn = startupRowFocus; showStartup = true },
+        ),
+        RootRow(
+            "guava_display_mode", TileTone.PRIMARY, OwnTVIcon.HOME,
+            title = stringResource(R.string.settings_display_mode),
+            desc = stringResource(R.string.settings_display_mode_description),
+            chip = stringResource(if (guavaSimple) R.string.settings_display_mode_simple else R.string.settings_display_mode_full),
+            chipTone = if (guavaSimple) TileTone.PRIMARY else TileTone.SECONDARY,
+            onClick = { tv.own.owntv.guava.GuavaSettings.setSimpleMode(guavaPid, !guavaSimple) },
         ),
         *autoStartRootRows(autoStart).toTypedArray(),
         *tv.own.owntv.features.settings.lock.settingsLockRootRows(settingsLock, settingsLockVm) { saveScroll(); dialogReturn = settingsLock.rowFocus }.toTypedArray(),

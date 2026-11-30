@@ -266,7 +266,12 @@ class ShellViewModel(
 
     /** Which browse sections currently show as icons in the rail (v4.3.0 — Nav menu customization).
      *  The rule itself lives in core's [NavVisibility], shared with the mobile app's bottom bar. */
-    val visibleSections: StateFlow<Set<MainSection>> = navVisibility.visibleSections()
+    val visibleSections: StateFlow<Set<MainSection>> = combine(
+        navVisibility.visibleSections(),
+        // Guavaplayer simple mode: only Home, Live TV, Movies and Series in the rail.
+        settings.activeProfileId.flatMapLatest { tv.own.owntv.guava.GuavaSettings.simpleMode(it) },
+    ) { visible, simple -> if (simple) visible intersect GUAVA_SIMPLE_SECTIONS else visible }
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse)
 
     init {
@@ -348,3 +353,6 @@ class ShellViewModel(
         return profileDao.resolveExistingProfileId(preferred)
     }
 }
+
+/** Guavaplayer simple mode: the browse icons the rail keeps. */
+private val GUAVA_SIMPLE_SECTIONS = setOf(MainSection.HOME, MainSection.LIVE_TV, MainSection.MOVIES, MainSection.SERIES)

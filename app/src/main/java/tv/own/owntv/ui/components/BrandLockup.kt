@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -123,14 +124,16 @@ val GuavaPink = Color(0xFFF7A1B9)
 fun Wordmark(width: Dp, modifier: Modifier = Modifier, tv: Color = stageAccent.accent, own: Color = WordmarkCream) {
     val height = width * 182f / 988f
     val fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (height * 0.95f).toSp() }
+    val first = androidx.compose.ui.res.stringResource(R.string.guava_brand_first)
+    val second = androidx.compose.ui.res.stringResource(R.string.guava_brand_second)
     Box(modifier.width(width).height(height), contentAlignment = Alignment.CenterStart) {
         androidx.compose.foundation.text.BasicText(
             text = androidx.compose.ui.text.buildAnnotatedString {
                 withStyle(androidx.compose.ui.text.SpanStyle(color = own, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)) {
-                    append(androidx.compose.ui.res.stringResource(R.string.guava_brand_first))
+                    append(first)
                 }
                 withStyle(androidx.compose.ui.text.SpanStyle(color = GuavaPink, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) {
-                    append(androidx.compose.ui.res.stringResource(R.string.guava_brand_second))
+                    append(second)
                 }
             },
             style = androidx.compose.ui.text.TextStyle(fontSize = fontSize),
