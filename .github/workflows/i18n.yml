@@ -22,10 +22,8 @@ name: i18n
 # nothing stale), which is the invariant a PR then inherits. pseudo stays off the push path — it
 # assembles both APKs, which android.yml already does for main.
 
+# GuavaplayerTV: manual runs only (upstream translation checks).
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

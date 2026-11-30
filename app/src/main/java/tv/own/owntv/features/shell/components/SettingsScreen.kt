@@ -2003,7 +2003,8 @@ private fun FocusHighlightDialog(
 }
 
 
-private const val GITHUB_REPO = "github.com/ahXN00/OwnTV"
+private const val GITHUB_REPO = "github.com/tontonalg-cmd/GuavaplayerTV"
+private const val UPSTREAM_REPO = "github.com/ahXN00/OwnTV"
 private const val TELEGRAM_LINK = "t.me/owntvplayer"
 
 /** About OwnTV: version, license, author and project link — all readable on screen (no TV browser). */
@@ -2035,6 +2036,9 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             Text(stringResource(R.string.settings_about_license), style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
             Spacer(Modifier.height(4.dp))
             Text(GITHUB_REPO, style = MaterialTheme.typography.bodyMedium, color = colors.primary)
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.settings_about_based_on), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            Text(UPSTREAM_REPO, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
             // Community: Telegram link + a QR, side-by-side to keep the dialog compact, so TV users can
             // join from their phone — no TV browser needed.

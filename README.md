@@ -1,3 +1,16 @@
+# GuavaplayerTV
+
+Lecteur IPTV pour Fire TV Stick et Android TV, fork d'[OwnTV](https://github.com/ahXN00/OwnTV)
+(© Ashiq Hasan, licence GPL-3). GuavaplayerTV reste sous licence GPL-3.
+
+- Dernière version (APK) : https://github.com/tontonalg-cmd/GuavaplayerTV/releases/latest/download/GuavaplayerTV.apk
+- Chaque push sur `main` est compilé par GitHub Actions (`.github/workflows/guavaplayertv.yml`) et publié en Release `v0.1.N`.
+- Guavaplayer est un lecteur vide : ajoutez votre propre source (Xtream, M3U ou Stalker).
+
+Le README d'origine d'OwnTV suit.
+
+---
+
 <p align="center">
   <img src="extras/logo.png" alt="OwnTV" width="360">
 </p>
