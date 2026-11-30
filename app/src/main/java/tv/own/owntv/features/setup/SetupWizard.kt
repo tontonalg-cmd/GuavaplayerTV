@@ -351,7 +351,8 @@ private fun SetupAccentRule() {
     )
 }
 
-private const val MAIN_SETUP_CONTENT_SCALE = 0.62f
+// Guavaplayer: 0.62 in OwnTV made the setup text far too small on a small TV; 0.9 keeps it readable.
+private const val MAIN_SETUP_CONTENT_SCALE = 0.9f
 
 @Composable
 private fun MainSetupPage(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
