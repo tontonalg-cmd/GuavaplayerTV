@@ -8,16 +8,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import tv.own.owntv.core.download.DownloadActivityTracker
+import tv.own.owntv.core.recording.RecordingActivityTracker
 import tv.own.owntv.core.sync.EpgActivityTracker
 import tv.own.owntv.core.sync.SyncActivityTracker
 import tv.own.owntv.core.sync.TrendingActivityTracker
@@ -28,6 +27,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import tv.own.owntv.R
+import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.sync.SyncProgressCounts
 import tv.own.owntv.core.sync.SyncResult
@@ -37,9 +40,6 @@ import androidx.compose.ui.res.stringResource
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.compactCount
 import tv.own.owntv.ui.components.displayText
-import tv.own.owntv.ui.theme.GlassSurface
-import tv.own.owntv.ui.theme.OwnTVTheme
-import tv.own.owntv.ui.theme.glass
 
 /**
  * Unobtrusive "sync running" pill (shell overlay, bottom middle). Reflects BOTH catalog syncs (a
@@ -59,20 +59,39 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
     val catalogTracker: SyncActivityTracker = koinInject()
     val epgTracker: EpgActivityTracker = koinInject()
     val trendingTracker: TrendingActivityTracker = koinInject()
+    val downloadTracker: DownloadActivityTracker = koinInject()
+    val recordingTracker: RecordingActivityTracker = koinInject()
     val connectivity: ConnectivityObserver = koinInject()
     val activeCatalog by catalogTracker.active.collectAsStateWithLifecycle()
     val activeEpg by epgTracker.active.collectAsStateWithLifecycle()
     val activeTrending by trendingTracker.active.collectAsStateWithLifecycle()
+    val activeDownload by downloadTracker.active.collectAsStateWithLifecycle()
+    val activeRecordings by recordingTracker.active.collectAsStateWithLifecycle()
     val lastCompleted by catalogTracker.lastCompleted.collectAsStateWithLifecycle()
     val lastTrendingCompleted by trendingTracker.lastCompleted.collectAsStateWithLifecycle()
+    val sportsTracker: tv.own.owntv.core.sports.SportsActivityTracker = koinInject()
+    val sportsRebuild by sportsTracker.rebuild.collectAsStateWithLifecycle()
+    // A failed rebuild is said once, for 5 s, when it happens — not again each time the pill returns.
+    var sportsSeen by remember { mutableStateOf(sportsRebuild) }
+    var sportsFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(sportsRebuild) {
+        val was = sportsSeen
+        sportsSeen = sportsRebuild
+        if (sportsRebuild == tv.own.owntv.core.sports.RebuildState.Failed && was is tv.own.owntv.core.sports.RebuildState.Running) {
+            sportsFailed = true
+            delay(5000)
+            sportsFailed = false
+        }
+    }
+    val named = rememberPillNamedTitles(downloadTracker, recordingTracker)
 
-    val colors = OwnTVTheme.colors
 
     val completedQueue = remember { mutableStateListOf<SyncActivityTracker.CompletedSync>() }
     var currentCompleted by remember { mutableStateOf<SyncActivityTracker.CompletedSync?>(null) }
     var currentTrendingCompleted by remember { mutableStateOf<TrendingActivityTracker.CompletedBuild?>(null) }
 
-    val anyActive = activeCatalog.isNotEmpty() || activeEpg.isNotEmpty() || activeTrending.isNotEmpty()
+    val anyActive = activeCatalog.isNotEmpty() || activeEpg.isNotEmpty() || activeTrending.isNotEmpty() ||
+        activeDownload != null || activeRecordings.isNotEmpty() || sportsRebuild is tv.own.owntv.core.sports.RebuildState.Running
 
     LaunchedEffect(lastCompleted) {
         val completed = lastCompleted ?: return@LaunchedEffect
@@ -111,44 +130,39 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
         }
     }
 
-    if (!anyActive && currentCompleted == null && currentTrendingCompleted == null) return
+    if (!anyActive && currentCompleted == null && currentTrendingCompleted == null && !sportsFailed) return
 
     // Catalog syncs first (they're the slower, more interesting ones), then guides, in a stable
     // order so a row doesn't jump around as progress updates arrive.
     val rows = buildList<SyncLine> {
+        // Recordings first, always. They are time-critical and unrecoverable — a sync that is
+        // collapsed into "+N more" can be watched again in a minute, a programme that is being
+        // recorded cannot. Then downloads, which are deliberately started and time-limited. Then the
+        // background syncs, which are the ones that can afford to be hidden.
+        activeRecordings.values.sortedBy { it.id }.forEach { add(SyncLine.Recording(it, it.id in named.recordings)) }
+        activeDownload?.let { add(SyncLine.Download(it, it.id in named.downloads)) }
         activeCatalog.values.sortedBy { it.sourceId }.forEach { add(SyncLine.Catalog(it)) }
         activeTrending.values.sortedBy { it.sourceId }.forEach {
             add(SyncLine.Trending(it))
             add(SyncLine.TrendingDetail(it))
         }
         activeEpg.values.sortedBy { it.sourceId }.forEach { add(SyncLine.Epg(it)) }
+        if (sportsRebuild is tv.own.owntv.core.sports.RebuildState.Running) add(SyncLine.Sports)
     }
     val shown = rows.take(MAX_ROWS)
     val hidden = rows.size - shown.size
     val lineCount = shown.size + (if (hidden > 0) 1 else 0) +
-        (if (currentCompleted != null) 1 else 0) + (if (currentTrendingCompleted != null) 2 else 0)
+        (if (currentCompleted != null) 1 else 0) + (if (currentTrendingCompleted != null) 2 else 0) + (if (sportsFailed) 1 else 0)
 
-    // A tall stack under a 50% corner radius reads as a lozenge, not a pill — soften to a rounded
-    // card as soon as there's more than one line.
-    val radius = if (lineCount > 1) 18.dp else 50.dp
-    val shape = RoundedCornerShape(radius)
-
+    // The Stage glass card (as the top-right pills): fully round for one line, a rounded card for a stack.
+    val radius = if (lineCount > 1) 22.mpx else 30.mpx
     Column(
         modifier = modifier
-            .padding(bottom = 14.dp)
-            .widthIn(max = 620.dp)
-            .clip(shape)
-            // Glass effect: the pill is small chrome like the top-bar chips, so it frosts with
-            // TOPBAR and takes a lighter frost than a full panel. Off glass it falls back to the
-            // same translucent fill it always had.
-            .glass(
-                surface = GlassSurface.TOPBAR,
-                baseFill = colors.surfaceContainerHigh.copy(alpha = 0.72f),
-                shape = shape,
-                frostScale = 0.8f,
-            )
-            .padding(horizontal = 14.dp, vertical = 7.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(bottom = 28.mpx)
+            .widthIn(max = 1100.mpx)
+            .stageGlass(radius, overContent = true)
+            .padding(horizontal = 24.mpx, vertical = 12.mpx),
+        verticalArrangement = Arrangement.spacedBy(6.mpx),
     ) {
         shown.forEach { line ->
             Row(
@@ -158,8 +172,8 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
                 OwnTVSpinner(sizeDp = 14)
                 Text(
                     line.text(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.onSurfaceVariant,
+                    style = stageText(16, 600),
+                    color = StageColors.ItemText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -168,8 +182,8 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
         if (hidden > 0) {
             Text(
                 pluralStringResource(R.plurals.sync_status_more, hidden, hidden),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
+                style = stageText(16, 600),
+                color = StageColors.ItemText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -177,8 +191,17 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
         currentCompleted?.let { completed ->
             Text(
                 completedLine(completed, online = connectivity.isOnlineNow()),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
+                style = stageText(16, 600),
+                color = StageColors.ItemText,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (sportsFailed) {
+            Text(
+                stringResource(R.string.sports_rebuild_failed),
+                style = stageText(16, 600),
+                color = StageColors.ItemText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -186,15 +209,15 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
         currentTrendingCompleted?.let { completed ->
             Text(
                 trendingCompletedLine(completed),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
+                style = stageText(16, 600),
+                color = StageColors.ItemText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 trendingCompletedDetailLine(completed),
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
+                style = stageText(16, 600),
+                color = StageColors.ItemText,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -210,13 +233,18 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
  */
 private sealed interface SyncLine {
     data class Catalog(val sync: SyncActivityTracker.ActiveSync) : SyncLine
+    /** [named]: the title may show; false while its category is locked and sealed. */
+    data class Download(val download: DownloadActivityTracker.ActiveDownload, val named: Boolean) : SyncLine
+    data class Recording(val recording: tv.own.owntv.core.recording.RecordingProgress, val named: Boolean) : SyncLine
     data class Trending(val build: TrendingActivityTracker.ActiveBuild) : SyncLine
     data class TrendingDetail(val build: TrendingActivityTracker.ActiveBuild) : SyncLine
     data class Epg(val sync: EpgActivityTracker.ActiveEpgSync) : SyncLine
+    data object Sports : SyncLine
 }
 
 @Composable
 private fun SyncLine.text(): String = when (this) {
+    SyncLine.Sports -> stringResource(R.string.sports_rebuilding)
     is SyncLine.Catalog -> {
         val stage = sync.stage
         val counts = stage?.let {
@@ -242,6 +270,24 @@ private fun SyncLine.text(): String = when (this) {
         val countsText = countParts.joinToString(stringResource(R.string.sync_counts_separator))
         if (countsText.isBlank()) stringResource(R.string.sync_status_epg, sync.sourceName)
         else stringResource(R.string.sync_status_epg_with_counts, sync.sourceName, countsText)
+    }
+    // No percentage: a recording ends on the clock, not on a byte count, so there is nothing to be
+    // a percentage of.
+    // With the size as it grows: a recording has no total to count towards, so the bytes already
+    // written are the only sign it is moving rather than stuck.
+    is SyncLine.Recording -> listOfNotNull(
+        if (named) stringResource(R.string.recording_pill_line, recording.title) else stringResource(R.string.recording_pill_line_locked),
+        recording.bytes.takeIf { it > 0 }
+            ?.let { stringResource(R.string.common_size_mb, recordingSizeMb(it)) },
+    ).joinToString(stringResource(R.string.content_epg_bits_separator))
+    is SyncLine.Download -> {
+        val percent = download.progress?.let { (it * 100).toInt() }
+        when {
+            percent == null -> if (named) stringResource(R.string.sync_status_download, download.title)
+                else stringResource(R.string.sync_status_download_locked)
+            named -> stringResource(R.string.sync_status_download_with_progress, download.title, percent)
+            else -> stringResource(R.string.sync_status_download_locked_with_progress, percent)
+        }
     }
     is SyncLine.Trending -> when (build.stage) {
         TrendingActivityTracker.Stage.STARTING -> stringResource(R.string.sync_status_trending_starting, build.sourceName)
@@ -355,3 +401,10 @@ private fun trendingCompletedDetailLine(completed: TrendingActivityTracker.Compl
 
 /** Beyond this many concurrent syncs the pill summarises the rest, rather than covering the screen. */
 private const val MAX_ROWS = 4
+
+/** Megabytes to one decimal, formatted for the locale. */
+private fun recordingSizeMb(bytes: Long): String =
+    java.text.NumberFormat.getNumberInstance().apply {
+        minimumFractionDigits = 1
+        maximumFractionDigits = 1
+    }.format(bytes / 1_048_576.0)
