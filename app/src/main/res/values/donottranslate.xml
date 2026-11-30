@@ -22,4 +22,5 @@
     <string name="settings_font_playfair_display" translatable="false">Playfair Display</string>
     <string name="settings_font_dancing_script" translatable="false">Dancing Script</string>
     <string name="settings_font_poppins" translatable="false">Poppins</string>
+    <string name="setup_text_size_sample" translatable="false">Aa</string>
 </resources>

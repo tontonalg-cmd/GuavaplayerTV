@@ -266,4 +266,9 @@
     <string name="setup_stalker_device_id_optional">Identifiant de l’appareil (facultatif)</string>
     <string name="setup_stalker_device_id2_optional">Identifiant de l’appareil 2 (facultatif)</string>
     <string name="setup_stalker_signature_optional">Signature (facultatif)</string>
+    <!-- Guavaplayer : taille du texte au premier lancement -->
+    <string name="setup_text_size">Taille du texte</string>
+    <string name="setup_text_size_normal">Normale</string>
+    <string name="setup_text_size_large">Grande</string>
+    <string name="setup_text_size_extra_large">Très grande</string>
 </resources>

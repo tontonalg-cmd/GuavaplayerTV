@@ -512,4 +512,9 @@
     <string name="setup_hide_new_categories">Hide new categories by default</string>
     <!-- Translators: Description of the profile-wide new-category visibility toggle. Customize is the name of the customization screen. -->
     <string name="setup_hide_new_categories_description">Profile-wide: categories that appear on future syncs start hidden. See them anytime in Customize.</string>
+    <!-- Guavaplayer: first-run text size -->
+    <string name="setup_text_size">Text size</string>
+    <string name="setup_text_size_normal">Normal</string>
+    <string name="setup_text_size_large">Large</string>
+    <string name="setup_text_size_extra_large">Extra large</string>
 </resources>

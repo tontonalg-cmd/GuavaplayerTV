@@ -229,6 +229,8 @@ private fun WelcomeScreen(onNext: () -> Unit) {
         Spacer(Modifier.height(26.dp))
         FirstRunLanguageSelector()
         Spacer(Modifier.height(14.dp))
+        FirstRunTextSizeSelector()
+        Spacer(Modifier.height(14.dp))
         OwnTVButton(
             stringResource(R.string.setup_get_started),
             onClick = onNext,
