@@ -34,8 +34,8 @@ jobs:
           distribution: temurin
           java-version: '21'   # matches gradle/gradle-daemon-jvm.properties
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # The ubuntu runner ships the Android SDK (ANDROID_HOME); AGP fetches any missing platform.
+      # android-actions/setup-android@v3 currently fails on this runner image, so it is not used.
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
