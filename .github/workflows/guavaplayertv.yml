@@ -50,15 +50,19 @@ jobs:
           echo "Version 0.1.$N (code $N)"
 
       - name: Decode signing keystore
+        id: sign
         env:
           GUAVA_KEYSTORE_BASE64: ${{ secrets.GUAVA_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$GUAVA_KEYSTORE_BASE64" ]; then
-            echo "::error::Secret GUAVA_KEYSTORE_BASE64 is missing. Add the 4 GUAVA_* secrets in Settings > Secrets and variables > Actions."
-            exit 1
+            # Still compile (catches build errors), but publish no Release: an unsigned APK can't be installed.
+            echo "::warning::Secret GUAVA_KEYSTORE_BASE64 is missing: compile check only, no Release. Add the 4 GUAVA_* secrets in Settings > Secrets and variables > Actions."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           echo "$GUAVA_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/guava.keystore"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/guava.keystore" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build signed APK (arm)
         env:
@@ -76,6 +80,7 @@ jobs:
           ls -l dist
 
       - name: Upload APK artifact
+        if: steps.sign.outputs.signed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: GuavaplayerTV-0.1.${{ steps.ver.outputs.n }}
@@ -83,6 +88,7 @@ jobs:
           if-no-files-found: error
 
       - name: Release notes
+        if: steps.sign.outputs.signed == 'true'
         run: |
           {
             echo "GuavaplayerTV build ${{ steps.ver.outputs.n }} (version 0.1.${{ steps.ver.outputs.n }})"
@@ -92,6 +98,7 @@ jobs:
           cat dist/RELEASE_NOTES.md
 
       - name: Publish GitHub Release
+        if: steps.sign.outputs.signed == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.1.${{ steps.ver.outputs.n }}
