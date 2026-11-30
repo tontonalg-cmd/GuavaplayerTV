@@ -393,6 +393,17 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[stringPreferencesKey("startup_mode_$profileId")] = mode.name }
     }
 
+    /**
+     * Guavaplayer simple mode (per profile): a big-tile Home, a reduced nav rail (Home, Live TV, Movies,
+     * Series) and a cold start on the last watched channel. The player itself is unchanged.
+     */
+    fun simpleMode(profileId: Long): Flow<Boolean> = prefsFlow { prefs ->
+        prefs[booleanPreferencesKey("simple_mode_$profileId")] ?: false
+    }
+    suspend fun setSimpleMode(profileId: Long, enabled: Boolean) {
+        context.dataStore.edit { it[booleanPreferencesKey("simple_mode_$profileId")] = enabled }
+    }
+
     fun startupChannel(profileId: Long): Flow<StartupChannelRef?> = prefsFlow { prefs ->
         StartupChannelRef.fromJson(prefs[stringPreferencesKey("startup_channel_$profileId")])
     }

@@ -502,6 +502,16 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setStartupMode(settings.activeProfileId.first(), mode) }
     }
 
+    // Guavaplayer simple mode (per profile).
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val simpleMode: StateFlow<Boolean> =
+        settings.activeProfileId
+            .flatMapLatest { settings.simpleMode(it) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun setSimpleMode(enabled: Boolean) {
+        viewModelScope.launch { settings.setSimpleMode(settings.activeProfileId.first(), enabled) }
+    }
+
     val startupChannel: StateFlow<tv.own.owntv.features.settings.data.StartupChannelRef?> =
         settings.activeProfileId
             .flatMapLatest { profileId ->

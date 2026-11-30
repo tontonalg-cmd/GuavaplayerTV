@@ -63,6 +63,9 @@ enum class MainSection(@param:androidx.annotation.StringRes val labelRes: Int) {
          *  the first real emission lands (avoids a cold-start flicker to an empty rail). */
         val allBrowse: Set<MainSection> = browseOrder.toSet()
 
+        /** Guavaplayer simple mode: the only browse icons shown in the rail. */
+        val simpleBrowse: Set<MainSection> = setOf(HOME, LIVE_TV, MOVIES, SERIES)
+
         /**
          * DYNAMIC-mode rule (v4.3.0): which browse icons show given the active playlist's content caps.
          * Home always; Live & Guide when there are channels; Movies/Series when their tables have rows;
@@ -384,7 +387,13 @@ class ShellViewModel(
     val visibleSections: StateFlow<Set<MainSection>> = visibleSectionsFlow()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainSection.allBrowse)
 
-    private fun visibleSectionsFlow(): Flow<Set<MainSection>> = settings.navMenuMode
+    private fun visibleSectionsFlow(): Flow<Set<MainSection>> = combine(
+        navVisibleSectionsFlow(),
+        settings.activeProfileId.flatMapLatest { settings.simpleMode(it) },
+    ) { visible, simple -> if (simple) visible intersect MainSection.simpleBrowse else visible }
+        .distinctUntilChanged()
+
+    private fun navVisibleSectionsFlow(): Flow<Set<MainSection>> = settings.navMenuMode
         .flatMapLatest { mode ->
             combine(visibleFromSourceCount(), settings.navMenuHidden) { contentBased, hidden ->
                 when (mode) {

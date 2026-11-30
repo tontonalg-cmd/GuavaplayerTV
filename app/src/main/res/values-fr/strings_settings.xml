@@ -49,7 +49,7 @@
     <string name="settings_dynamic">Dynamique</string>
     <string name="settings_http_proxy">Proxy HTTP</string>
     <string name="settings_use_proxy">Utiliser un proxy</string>
-    <string name="settings_proxy_description">Faire transiter tout le trafic et toute la lecture d’Guavaplayer par un proxy HTTP.</string>
+    <string name="settings_proxy_description">Faire transiter tout le trafic et toute la lecture de Guavaplayer par un proxy HTTP.</string>
     <string name="settings_host">Hôte</string>
     <string name="settings_proxy_host_hint">proxy.example.com</string>
     <string name="settings_port">Port</string>
@@ -168,7 +168,7 @@
     <string name="settings_metadata_refills_label">Renouvellement à</string>
     <string name="settings_metadata_clear_advanced_title">Ne plus utiliser votre clé ?</string>
     <string name="settings_metadata_clear_advanced_message">Votre clé API TMDB et l’adresse de votre serveur seront supprimées de cet appareil, et Guavaplayer reviendra au service partagé intégré avec sa part quotidienne.</string>
-    <string name="settings_metadata_fair_share">Le service de métadonnées intégré est partagé par tous les utilisateurs d’Guavaplayer : chaque appareil dispose donc chaque jour de sa propre part. Si vous épuisez la vôtre, les affiches et les descriptions sont suspendues jusqu’à son renouvellement — les informations de votre propre playlist continuent de fonctionner normalement. Ajouter votre propre clé API TMDB ou votre serveur supprime cette limite : c’est gratuit, et une clé personnelle n’a pratiquement aucune limite.</string>
+    <string name="settings_metadata_fair_share">Le service de métadonnées intégré est partagé par tous les utilisateurs de Guavaplayer : chaque appareil dispose donc chaque jour de sa propre part. Si vous épuisez la vôtre, les affiches et les descriptions sont suspendues jusqu’à son renouvellement — les informations de votre propre playlist continuent de fonctionner normalement. Ajouter votre propre clé API TMDB ou votre serveur supprime cette limite : c’est gratuit, et une clé personnelle n’a pratiquement aucune limite.</string>
     <string name="settings_metadata_limit_reached">Part quotidienne de métadonnées épuisée — ajoutez votre propre clé TMDB dans Paramètres → Métadonnées pour supprimer cette limite.</string>
     <string name="settings_metadata_language">Langue des métadonnées</string>
     <string name="settings_metadata_language_description">Langue des synopsis, genres et titres provenant de TMDB. Les champs que TMDB n’a pas traduits restent en anglais. Les détails sont mis en cache par langue, le retour en arrière est donc immédiat.</string>
@@ -292,7 +292,7 @@
     <string name="settings_network_group">Réseau</string>
     <string name="settings_app_group">Application</string>
     <string name="settings_app_startup">Démarrage de l’application</string>
-    <string name="settings_app_startup_description">Écran qu’Guavaplayer ouvre au démarrage</string>
+    <string name="settings_app_startup_description">Écran que Guavaplayer ouvre au démarrage</string>
     <string name="settings_check_updates">Rechercher des mises à jour</string>
     <string name="settings_check_updates_description">Obtenir la dernière version depuis GitHub Releases</string>
     <string name="settings_update_startup">Rechercher des mises à jour au démarrage</string>
@@ -552,7 +552,7 @@
     <string name="settings_open_subtitles_api_key">Clé d’API d’application OpenSubtitles</string>
     <string name="settings_worker_server_url">URL du Worker / serveur</string>
     <string name="settings_shared">Partagé</string>
-    <string name="settings_open_subtitles_access_priority">Laissez les deux champs vides pour utiliser le Worker partagé d’Guavaplayer. Une URL de Worker personnalisée est prioritaire sur une clé d’API directe. Les sessions de compte restent propres à chaque profil.</string>
+    <string name="settings_open_subtitles_access_priority">Laissez les deux champs vides pour utiliser le Worker partagé de Guavaplayer. Une URL de Worker personnalisée est prioritaire sur une clé d’API directe. Les sessions de compte restent propres à chaque profil.</string>
     <string name="settings_remove_custom_access">Supprimer l’accès personnalisé</string>
     <string name="settings_audio">Audio</string>
     <string name="settings_preferred_audio_language">Langue audio préférée</string>
@@ -1216,4 +1216,9 @@
     <string name="settings_guide_width_help">• La liste des chaînes et la chronologie EPG partagent une ligne et doivent donc totaliser 100%%.\n• Élargir la liste des chaînes affiche une portion plus petite de la chronologie ; la durée des programmes et l’échelle de temps ne changent pas.\n• Chaque colonne reste large d’au moins 10%%.\n• Réinitialiser règle la liste des chaînes sur 10%% et la chronologie EPG sur 90%%.\n• Désactiver la personnalisation restaure la disposition standard sans effacer vos valeurs.</string>
     <string name="settings_guide_width_channels">Liste des chaînes</string>
     <string name="settings_guide_width_epg">Chronologie EPG</string>
+    <!-- Mode simple Guavaplayer -->
+    <string name="settings_display_mode">Mode d’affichage</string>
+    <string name="settings_display_mode_description">Simple : grandes tuiles, seulement Accueil / TV en direct / Films / Séries, et l’appli s’ouvre sur la dernière chaîne. Complet : toutes les fonctions.</string>
+    <string name="settings_display_mode_simple">Simple</string>
+    <string name="settings_display_mode_full">Complet</string>
 </resources>

@@ -2144,4 +2144,9 @@ Resync and remove missing titles also allows removing titles the provider no lon
     <string name="settings_glass_full_transparency_description">Disables the automatic readability floor for the clearest possible glass.</string>
     <string name="settings_glass_depth_title">Depth &amp; shadows</string>
     <string name="settings_glass_depth_description">Enables focus-travel lighting, subtle parallax and depth movement.</string>
+    <!-- Guavaplayer simple mode -->
+    <string name="settings_display_mode">Display mode</string>
+    <string name="settings_display_mode_description">Simple: big tiles, Home / Live TV / Movies / Series only, and the app opens on the last channel. Full: every feature.</string>
+    <string name="settings_display_mode_simple">Simple</string>
+    <string name="settings_display_mode_full">Full</string>
 </resources>

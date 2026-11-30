@@ -314,4 +314,14 @@
     <!-- Translators: Button on the recovery screen to reset all app data as a last resort. -->
     <string name="recovery_reset">Reset app data (last resort)</string>
 
+    <!-- Guavaplayer simple mode home -->
+    <string name="simple_home_good_morning">Good morning!</string>
+    <string name="simple_home_good_afternoon">Good afternoon!</string>
+    <string name="simple_home_good_evening">Good evening!</string>
+    <string name="simple_home_question">What would you like to watch?</string>
+    <string name="simple_home_live_subtitle">All your channels</string>
+    <string name="simple_home_last_channel">Last channel · <xliff:g id="channel">%1$s</xliff:g></string>
+    <string name="simple_home_movies_subtitle">Movies on demand</string>
+    <string name="simple_home_series_subtitle">Seasons and episodes</string>
+    <string name="simple_home_hint">◀ ▶ to choose · OK to open · ▲ search</string>
 </resources>

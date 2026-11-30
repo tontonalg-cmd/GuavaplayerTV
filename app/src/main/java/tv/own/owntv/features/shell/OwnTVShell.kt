@@ -330,10 +330,19 @@ fun OwnTVShell(
     // profile that is immediately; profile/PIN gates keep the shell out of composition until authorized.
     val resumeSettings = koinInject<tv.own.owntv.features.settings.data.SettingsRepository>()
     val startupChannelUnavailable = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.settings_startup_channel_unavailable)
+    // Guavaplayer simple mode: big-tile Home, reduced rail, and a cold start on the last watched channel.
+    val simpleMode by remember(activeProfileId) { resumeSettings.simpleMode(activeProfileId ?: -1L) }
+        .collectAsStateWithLifecycle(initialValue = false)
+    val simpleLastChannel by produceState<tv.own.owntv.core.database.entity.ChannelEntity?>(null, simpleMode, selectedSection, playerMode) {
+        value = if (simpleMode) runCatching { liveVm.lastWatchedLiveChannel() }.getOrNull() else null
+    }
     LaunchedEffect(Unit) {
         if (playerMode != PlayerMode.NONE) return@LaunchedEffect
         val pid = resumeSettings.activeProfileId.first()
-        when (resumeSettings.startupMode(pid).first()) {
+        val startup = if (resumeSettings.simpleMode(pid).first()) {
+            tv.own.owntv.features.settings.data.StartupMode.LAST_CHANNEL
+        } else resumeSettings.startupMode(pid).first()
+        when (startup) {
             tv.own.owntv.features.settings.data.StartupMode.LAST_CHANNEL -> {
                 val ch = liveVm.lastWatchedLiveChannel()
                 if (ch != null && playerMode == PlayerMode.NONE) {
@@ -889,6 +898,19 @@ fun OwnTVShell(
                                 .fillMaxSize()
                                 .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
                                 .focusGroup(),
+                        )
+
+                        selectedSection == MainSection.HOME && simpleMode -> tv.own.owntv.features.home.SimpleHomeScreen(
+                            lastChannel = simpleLastChannel,
+                            onOpenSection = { onSelectSection(it) },
+                            onResumeLastChannel = { ch ->
+                                zapSource = MainSection.LIVE_TV
+                                liveVm.watchFullscreen(ch, emptyList())
+                                if (!liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+                            },
+                            onChildFocused = { focusedLayer = ShellLayer.CONTENT },
+                            firstTileFocusRequester = homeFirstRowFocus,
+                            modifier = Modifier.fillMaxSize(),
                         )
 
                         selectedSection == MainSection.HOME -> HomeScreen(

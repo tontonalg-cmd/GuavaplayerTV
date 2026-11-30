@@ -330,6 +330,7 @@ fun SettingsScreen(
     }
     val weatherEnabled by settingsVm.weatherEnabled.collectAsStateWithLifecycle()
     val startupMode by settingsVm.startupMode.collectAsStateWithLifecycle()
+    val simpleMode by settingsVm.simpleMode.collectAsStateWithLifecycle()
     val startupChannel by settingsVm.startupChannel.collectAsStateWithLifecycle()
     val startupChannelQuery by settingsVm.startupChannelQuery.collectAsStateWithLifecycle()
     val startupChannelResults by settingsVm.startupChannelResults.collectAsStateWithLifecycle()
@@ -748,6 +749,14 @@ fun SettingsScreen(
             onClick = { saveScroll(); dialogReturn = clearHistoryRowFocus; showClearHistory = true },
         ),
         RootGroup("group_app", stringResource(R.string.settings_app_group), OwnTVIcon.INFO, stringResource(R.string.settings_group_summary_app)),
+        RootRow(
+            "display_mode", TileTone.PRIMARY, OwnTVIcon.HOME,
+            title = stringResource(R.string.settings_display_mode),
+            desc = stringResource(R.string.settings_display_mode_description),
+            chip = if (simpleMode) stringResource(R.string.settings_display_mode_simple) else stringResource(R.string.settings_display_mode_full),
+            chipTone = if (simpleMode) TileTone.PRIMARY else TileTone.SECONDARY,
+            onClick = { settingsVm.setSimpleMode(!simpleMode) },
+        ),
         RootRow(
             tabRowKey(SettingsTab.LANGUAGE), TileTone.PRIMARY, OwnTVIcon.LANGUAGE,
             title = stringResource(R.string.settings_language),
