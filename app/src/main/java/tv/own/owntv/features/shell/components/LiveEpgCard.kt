@@ -75,7 +75,9 @@ fun LiveEpgCard(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         epg.now?.let { entry ->
-            Column(Modifier.widthIn(max = 300.dp)) {
+            // Guavaplayer: shared by weight so that, with large text, "Next" keeps a readable column
+            // instead of being squeezed into one letter per line at the screen edge.
+            Column(Modifier.weight(1f, fill = false).widthIn(max = 300.dp)) {
                 SlotLabel(stringResource(if (archive) R.string.content_archive_playing else R.string.content_live_now), tv.own.owntv.ui.theme.stageAccent.accent)
                 Text(
                     entry.title,
@@ -143,7 +145,7 @@ fun LiveEpgCard(
             Box(Modifier.height(34.dp).widthIn(min = 1.dp, max = 1.dp).background(hudInk.copy(alpha = 0.18f)))
         }
         epg.next?.let { entry ->
-            Column(Modifier.widthIn(max = 240.dp)) {
+            Column(Modifier.weight(0.75f, fill = false).widthIn(max = 240.dp)) {
                 SlotLabel(stringResource(if (archive) R.string.content_archive_then else R.string.content_live_next), hudInk.copy(alpha = 0.45f))
                 Text(
                     entry.title,

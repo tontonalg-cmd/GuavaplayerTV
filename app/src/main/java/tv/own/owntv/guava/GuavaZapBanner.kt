@@ -57,7 +57,7 @@ fun GuavaZapBanner(
         // Top: the keys that work right now, and the time.
         Row(
             Modifier.align(Alignment.TopStart).fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(shade.copy(alpha = 0.85f), shade.copy(alpha = 0.55f), Color.Transparent)))
+                .background(Brush.verticalGradient(listOf(shade.copy(alpha = 0.92f), shade.copy(alpha = 0.7f), Color.Transparent)))
                 .padding(start = 56.mpx, end = 56.mpx, top = 30.mpx, bottom = 60.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.CenterVertically,
@@ -72,7 +72,7 @@ fun GuavaZapBanner(
         // Bottom: the programme on air, in large type.
         Row(
             Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, shade.copy(alpha = 0.82f), shade.copy(alpha = 0.95f))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, shade.copy(alpha = 0.88f), shade.copy(alpha = 0.97f), shade.copy(alpha = 0.97f))))
                 .padding(start = 72.mpx, end = 72.mpx, top = 150.mpx, bottom = 48.mpx),
             horizontalArrangement = Arrangement.spacedBy(40.mpx),
             verticalAlignment = Alignment.Bottom,

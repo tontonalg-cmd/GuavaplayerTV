@@ -299,6 +299,9 @@ fun PlayerHud(
     LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(if (zapBanner != null) 5000 else 3000); showFlash = false } }
     // Guavaplayer: the banner also greets a channel when the live player opens, not only on a change.
     LaunchedEffect(Unit) { if (isLive && zapBanner != null) { showFlash = true; delay(5000); showFlash = false } }
+    // Guavaplayer: the controls and the banner never share the screen — once the controls come up the
+    // pending banner is dropped, so it does not reappear over them while they fade out.
+    LaunchedEffect(controlsVisible) { if (controlsVisible && zapBanner != null) showFlash = false }
 
     // Engine-switch confirmation toast: a brief "Switched to MPV/ExoPlayer" at the bottom-center when the
     // user flips the engine via the HUD toggle. Mirrors the channel-flash pattern above.
@@ -650,7 +653,7 @@ fun PlayerHud(
                 .padding(start = 28.dp, top = if (controlsVisible) 92.dp else 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (!bannerShown && isLive && (tuned != null || (showFlash && !controlsVisible))) {
+            if (zapBanner == null && isLive && (tuned != null || (showFlash && !controlsVisible))) {
                 // A fresh tune drives the card from the lookup result, not player metadata: the Stalker and
                 // mpv paths publish their metadata after an async resolve, which would show the old channel.
                 val named = tuned ?: zapChannel

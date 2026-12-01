@@ -285,6 +285,9 @@ fun StageRail(
             verticalArrangement = Arrangement.spacedBy(6.mpx),
         ) {
             RailBrand(shown, namesAlpha)
+            // Guavaplayer: full height, the icons sit in the middle of the bar (equal space above and
+            // below) instead of leaving an empty stretch at the bottom.
+            if (full) Spacer(Modifier.weight(1f))
             if (nowPlaying != null) {
                 RailItem(
                     icon = if (nowPlaying.audioMode) OwnTVIcon.EQ else OwnTVIcon.PLAY,
