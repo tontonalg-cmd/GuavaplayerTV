@@ -975,6 +975,10 @@ fun OwnTVShell(
             // the first press: the fallback below simply moved focus to the rail and nothing else
             // happened. Handled here as well so the answer is the same whichever handler fires; a
             // sub-screen of Settings still wins, because its handler is composed deeper than this.
+            // Guavaplayer simple mode: its Home has no rail, so Back there asks to quit; Settings is
+            // opened from that Home's gear, so Back returns to it.
+            guavaSimple && selectedSection == MainSection.HOME -> showExit = true
+            guavaSimple && selectedSection == MainSection.SETTINGS -> onSelectSection(MainSection.HOME)
             selectedSection == MainSection.SETTINGS -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
             // Reached from a Search result: Back returns to Search once, its query, tab and row kept.
             searchReturn == selectedSection && focusedLayer != ShellLayer.SIDEBAR -> returnToSearch()
