@@ -18,4 +18,23 @@
     <string name="simple_home_movies_subtitle">Movies on demand</string>
     <string name="simple_home_series_subtitle">Seasons and episodes</string>
     <string name="simple_home_hint">◀ ▶ to choose · OK to open · hold OK on Live TV to resume</string>
+    <!-- Guavaplayer channel banner -->
+    <string name="guava_banner_key_updown">▲ ▼</string>
+    <string name="guava_banner_key_ok">OK</string>
+    <string name="guava_banner_key_back">Back</string>
+    <string name="guava_banner_change_channel">Change channel</string>
+    <string name="guava_banner_channel_list">Controls</string>
+    <string name="guava_banner_home">Leave</string>
+    <string name="guava_banner_minutes_left">%1$d min left</string>
+    <string name="guava_banner_next">Next · %1$s · %2$s</string>
+    <!-- Guavaplayer: short names under the rail icons -->
+    <string name="guava_nav_search">Search</string>
+    <string name="guava_nav_home">Home</string>
+    <string name="guava_nav_live">TV</string>
+    <string name="guava_nav_guide">Guide</string>
+    <string name="guava_nav_sports">Sports</string>
+    <string name="guava_nav_movies">Movies</string>
+    <string name="guava_nav_series">Series</string>
+    <string name="guava_nav_downloads">Saved</string>
+    <string name="guava_nav_more">More</string>
 </resources>

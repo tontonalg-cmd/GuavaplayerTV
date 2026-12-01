@@ -302,6 +302,7 @@ fun StageRail(
             items.forEach { section ->
                 RailItem(
                     icon = section.stageIcon,
+                    guavaNav = section.guavaNav,
                     label = stringResource(section.labelRes),
                     trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(it) } else null,
                     detail = if (details) detail(section) else null,
@@ -332,6 +333,25 @@ private val MainSection.stageIcon: OwnTVIcon
         MainSection.SERIES -> OwnTVIcon.SERIES
         MainSection.DOWNLOADS -> OwnTVIcon.DOWNLOADS
         MainSection.MORE, MainSection.SETTINGS -> OwnTVIcon.TILES
+    }
+
+/**
+ * Guavaplayer: the rail's filled Material icon and the short name printed under it in the closed rail,
+ * far easier to read from the couch than OwnTV's thin line icons.
+ */
+private data class GuavaNav(val icon: Int, val shortLabel: Int)
+
+private val MainSection.guavaNav: GuavaNav
+    get() = when (this) {
+        MainSection.SEARCH -> GuavaNav(R.drawable.guava_nav_search, R.string.guava_nav_search)
+        MainSection.HOME -> GuavaNav(R.drawable.guava_nav_home, R.string.guava_nav_home)
+        MainSection.LIVE_TV -> GuavaNav(R.drawable.guava_nav_live, R.string.guava_nav_live)
+        MainSection.EPG -> GuavaNav(R.drawable.guava_nav_guide, R.string.guava_nav_guide)
+        MainSection.SPORTS -> GuavaNav(R.drawable.guava_nav_sports, R.string.guava_nav_sports)
+        MainSection.MOVIES -> GuavaNav(R.drawable.guava_nav_movies, R.string.guava_nav_movies)
+        MainSection.SERIES -> GuavaNav(R.drawable.guava_nav_series, R.string.guava_nav_series)
+        MainSection.DOWNLOADS -> GuavaNav(R.drawable.guava_nav_downloads, R.string.guava_nav_downloads)
+        MainSection.MORE, MainSection.SETTINGS -> GuavaNav(R.drawable.guava_nav_more, R.string.guava_nav_more)
     }
 
 /** `.edge`: 7 × 150 at the screen edge, accent, glowing 22 px at 80% and 60 px at 35%, 90% opaque. */
@@ -399,6 +419,7 @@ private fun RailItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     accentIcon: Boolean = false,
+    guavaNav: GuavaNav? = null,
 ) {
     val a = stageAccent
     val r = 20.mpx
@@ -407,7 +428,11 @@ private fun RailItem(
         radius = r,
         // At least 60, not exactly: with a large font size the name and its detail line need more, and a
         // fixed height cut the detail line off (#7.2).
-        modifier = modifier.then(if (open) Modifier.fillMaxWidth().heightIn(min = 58.mpx) else Modifier.size(58.mpx)),
+        modifier = modifier.then(
+            if (open) Modifier.fillMaxWidth().heightIn(min = 58.mpx)
+            else if (guavaNav != null) Modifier.size(width = 74.mpx, height = 62.mpx)
+            else Modifier.size(58.mpx),
+        ),
         idle = if (active) Modifier.background(a.accent.copy(alpha = 0.14f), RoundedCornerShape(r)) else Modifier,
         contentAlignment = if (open) Alignment.CenterStart else Alignment.Center,
     ) { focused ->
@@ -415,6 +440,20 @@ private fun RailItem(
             focused -> a.onAccent
             active || accentIcon -> a.accent
             else -> StageColors.NavText
+        }
+        if (!open && guavaNav != null) {
+            androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(guavaNav.icon), contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(iconTint), modifier = Modifier.size(30.mpx),
+                )
+                Text(
+                    stringResource(guavaNav.shortLabel), style = stageText(13, 700), color = iconTint,
+                    maxLines = 1, overflow = TextOverflow.Clip, modifier = Modifier.padding(top = 2.mpx),
+                )
+            }
+            if (active && !focused) RailActiveDot(Modifier.align(Alignment.CenterEnd).offset(x = 7.mpx))
+            return@StageSurface
         }
         if (!open) {
             OwnTVIcon(icon, iconTint, Modifier.size(27.mpx))
@@ -426,7 +465,14 @@ private fun RailItem(
             horizontalArrangement = Arrangement.spacedBy(18.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OwnTVIcon(icon, iconTint, Modifier.size(26.mpx))
+            if (guavaNav != null) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(guavaNav.icon), contentDescription = null,
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(iconTint), modifier = Modifier.size(28.mpx),
+                )
+            } else {
+                OwnTVIcon(icon, iconTint, Modifier.size(26.mpx))
+            }
             Column(Modifier.weight(1f).graphicsLayer { alpha = namesAlpha() }) {
                 Text(
                     label,

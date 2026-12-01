@@ -18,4 +18,23 @@
     <string name="simple_home_movies_subtitle">Les films à la demande</string>
     <string name="simple_home_series_subtitle">Saisons et épisodes</string>
     <string name="simple_home_hint">◀ ▶ pour choisir · OK pour ouvrir · OK maintenu sur la TV pour reprendre</string>
+    <!-- Bandeau de chaîne Guavaplayer -->
+    <string name="guava_banner_key_updown">▲ ▼</string>
+    <string name="guava_banner_key_ok">OK</string>
+    <string name="guava_banner_key_back">Retour</string>
+    <string name="guava_banner_change_channel">Changer de chaîne</string>
+    <string name="guava_banner_channel_list">Commandes</string>
+    <string name="guava_banner_home">Quitter</string>
+    <string name="guava_banner_minutes_left">encore %1$d min</string>
+    <string name="guava_banner_next">Ensuite · %1$s · %2$s</string>
+    <!-- Guavaplayer : noms courts sous les icônes du menu -->
+    <string name="guava_nav_search">Chercher</string>
+    <string name="guava_nav_home">Accueil</string>
+    <string name="guava_nav_live">TV</string>
+    <string name="guava_nav_guide">Guide</string>
+    <string name="guava_nav_sports">Sports</string>
+    <string name="guava_nav_movies">Films</string>
+    <string name="guava_nav_series">Séries</string>
+    <string name="guava_nav_downloads">Téléch.</string>
+    <string name="guava_nav_more">Plus</string>
 </resources>

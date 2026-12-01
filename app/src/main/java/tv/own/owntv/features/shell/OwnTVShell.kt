@@ -1833,6 +1833,13 @@ fun OwnTVShell(
                     zapChannel = if (isLiveChannel) {
                         previewChannel?.let { tv.own.owntv.player.DirectTuneChannelInfo(it.number, it.name, it.logoUrl) }
                     } else null,
+                    // Guavaplayer: the TiviMate-style banner (programme in large type at the bottom).
+                    zapBanner = if (isLiveChannel) {
+                        { info ->
+                            val guide by liveVm.zapGuide.collectAsStateWithLifecycle()
+                            tv.own.owntv.guava.GuavaZapBanner(number = info.number, name = info.name, logoUrl = info.logoUrl, epg = guide)
+                        }
+                    } else null,
                     // Guide card for the playing channel (nowNext follows previewChannel = what's playing).
                     liveEpgCard = if (isLiveChannel) {
                         {

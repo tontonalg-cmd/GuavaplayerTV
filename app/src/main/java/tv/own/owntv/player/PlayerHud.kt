@@ -203,6 +203,8 @@ fun PlayerHud(
     // The channel a CH+/- step moved to. The banner names it at once; the engine's metadata still
     // names the previous channel until the new stream opens, next to [zapGuide]'s new programme.
     zapChannel: DirectTuneChannelInfo? = null,
+    // Guavaplayer: the full-width TiviMate-style channel banner, drawn instead of the small top-left card.
+    zapBanner: (@Composable (DirectTuneChannelInfo) -> Unit)? = null,
     // The archive's own wall-clock instant while catch-up/rewind is playing; null means the picture is
     // the present, and only the real clock shows. Drives the second, framed clock at top centre.
     // Lambda for the same reason as [timeshiftOffsetSec]: this instant advances every second too.
@@ -294,7 +296,9 @@ fun PlayerHud(
     val canZap = onChannelUp != null && onChannelDown != null
     var channelFlash by remember { mutableIntStateOf(0) }
     var showFlash by remember { mutableStateOf(false) }
-    LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(3000); showFlash = false } }
+    LaunchedEffect(channelFlash) { if (channelFlash > 0) { showFlash = true; delay(if (zapBanner != null) 5000 else 3000); showFlash = false } }
+    // Guavaplayer: the banner also greets a channel when the live player opens, not only on a change.
+    LaunchedEffect(Unit) { if (isLive && zapBanner != null) { showFlash = true; delay(5000); showFlash = false } }
 
     // Engine-switch confirmation toast: a brief "Switched to MPV/ExoPlayer" at the bottom-center when the
     // user flips the engine via the HUD toggle. Mirrors the channel-flash pattern above.
@@ -635,12 +639,18 @@ fun PlayerHud(
         // strip already names the channel, so only a direct tune — whose card names the channel the stream
         // is still switching to — draws here.
         val tuned = (tuneOsd as? TuneOsd.Tuned)?.info
+        val bannerShown = zapBanner != null && isLive && !controlsVisible && (tuned != null || showFlash)
+        if (bannerShown) {
+            val meta by player.currentMeta.collectAsStateWithLifecycle()
+            val info = tuned ?: zapChannel ?: DirectTuneChannelInfo(null, meta.title.orEmpty(), meta.logoUrl)
+            zapBanner?.invoke(info)
+        }
         Column(
             modifier = Modifier.align(Alignment.TopStart)
                 .padding(start = 28.dp, top = if (controlsVisible) 92.dp else 28.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (isLive && (tuned != null || (showFlash && !controlsVisible))) {
+            if (!bannerShown && isLive && (tuned != null || (showFlash && !controlsVisible))) {
                 // A fresh tune drives the card from the lookup result, not player metadata: the Stalker and
                 // mpv paths publish their metadata after an async resolve, which would show the old channel.
                 val named = tuned ?: zapChannel
