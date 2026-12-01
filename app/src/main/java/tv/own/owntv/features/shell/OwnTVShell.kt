@@ -494,21 +494,6 @@ fun OwnTVShell(
     val guavaLastChannel by produceState<tv.own.owntv.core.database.entity.ChannelEntity?>(null, guavaSimple, selectedSection, playerMode) {
         value = if (guavaSimple) runCatching { liveVm.lastWatchedLiveChannel() }.getOrNull() else null
     }
-    // Guavaplayer: while a live channel plays full screen, keep a still of it for the simple Home's TV tile.
-    val guavaGrabContext = androidx.compose.ui.platform.LocalContext.current
-    val guavaGrabbing = guavaSimple && playerMode == PlayerMode.FULLSCREEN && zapSource == MainSection.LIVE_TV
-    LaunchedEffect(guavaGrabbing, previewChannel?.id) {
-        val id = previewChannel?.id
-        if (!guavaGrabbing || id == null) return@LaunchedEffect
-        kotlinx.coroutines.delay(8_000)
-        while (true) {
-            tv.own.owntv.guava.GuavaFrameGrab.capture(guavaGrabContext, id)
-            kotlinx.coroutines.delay(30_000)
-        }
-    }
-    val guavaLastGuide by produceState<tv.own.owntv.core.live.EpgNowNext?>(null, guavaLastChannel) {
-        value = guavaLastChannel?.let { liveVm.guideFor(it) }
-    }
     LaunchedEffect(Unit) {
         if (playerMode != PlayerMode.NONE) { onStartupSettled(); return@LaunchedEffect }
         val pid = resumeSettings.activeProfileId.first()
@@ -1298,7 +1283,6 @@ fun OwnTVShell(
                             val home by homeVm.uiState.collectAsStateWithLifecycle()
                             tv.own.owntv.guava.SimpleHomeScreen(
                                 lastChannel = guavaLastChannel,
-                                lastGuide = guavaLastGuide,
                                 latestMovies = latest.movies,
                                 latestSeries = latest.series,
                                 recentLive = home.recentLive,

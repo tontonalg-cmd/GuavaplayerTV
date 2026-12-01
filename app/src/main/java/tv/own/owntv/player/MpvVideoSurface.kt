@@ -46,7 +46,6 @@ private class MpvSurfaceView(context: Context, private val player: OwnTVPlayer) 
 
     override fun surfaceCreated(holder: SurfaceHolder) {
         player.attachSurface(holder.surface)
-        tv.own.owntv.guava.GuavaFrameGrab.attach(this)
         if (pendingFps > 0f) applyVideoFrameRate(pendingFps) // re-assert after a surface recreate
     }
 
@@ -55,7 +54,6 @@ private class MpvSurfaceView(context: Context, private val player: OwnTVPlayer) 
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
-        tv.own.owntv.guava.GuavaFrameGrab.detach(this)
         player.detachSurface()
     }
 }
@@ -227,17 +225,10 @@ fun ExoPreviewSurface(
                     modifier = viewModifier,
                     factory = { ctx ->
                         SurfaceView(ctx).apply {
-                            val view = this
                             holder.addCallback(object : SurfaceHolder.Callback {
-                                override fun surfaceCreated(holder: SurfaceHolder) {
-                                    engine.setSurface(holder.surface)
-                                    tv.own.owntv.guava.GuavaFrameGrab.attach(view)
-                                }
+                                override fun surfaceCreated(holder: SurfaceHolder) = engine.setSurface(holder.surface)
                                 override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
-                                override fun surfaceDestroyed(holder: SurfaceHolder) {
-                                    tv.own.owntv.guava.GuavaFrameGrab.detach(view)
-                                    engine.detachSurface(holder.surface)
-                                }
+                                override fun surfaceDestroyed(holder: SurfaceHolder) = engine.detachSurface(holder.surface)
                             })
                         }
                     },

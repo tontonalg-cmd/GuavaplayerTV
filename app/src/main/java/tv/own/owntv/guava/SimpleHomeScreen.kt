@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.Key
@@ -80,7 +78,6 @@ sealed interface SimpleResume {
 @Composable
 fun SimpleHomeScreen(
     lastChannel: ChannelEntity?,
-    lastGuide: tv.own.owntv.core.live.EpgNowNext?,
     latestMovies: List<MovieEntity>,
     latestSeries: List<SeriesEntity>,
     recentLive: List<ChannelEntity>,
@@ -171,7 +168,7 @@ fun SimpleHomeScreen(
                 onLongClick = lastChannel?.let { ch -> { onResumeLastChannel(ch) } },
                 modifier = Modifier.focusRequester(firstTile),
             ) {
-                LiveStill(lastChannel, lastGuide)
+                ChannelMosaic(recentLive.ifEmpty { listOfNotNull(lastChannel) })
                 Badge(stringResource(R.string.simple_home_badge_live), live = true, modifier = Modifier.align(Alignment.TopStart).padding(18.mpx))
             }
             PictureTile(
@@ -315,55 +312,39 @@ private fun ResumeCard(r: SimpleResume, onClick: () -> Unit) {
 }
 
 /**
- * The TV tile's picture (mockup 10 B): the still saved the last time this channel played full screen,
- * or a guava gradient before there is one; over it, a small card with the channel's logo, the
- * programme on air now and how far through it is.
+ * The TV tile's picture (mockup 10 A): the last six channels watched, as small logo cards in a 3 × 2
+ * grid — the same rhythm as the three posters on the Movies and Series tiles.
  */
 @Composable
-private fun BoxScope.LiveStill(channel: ChannelEntity?, guide: tv.own.owntv.core.live.EpgNowNext?) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val version by GuavaFrameGrab.version.collectAsStateWithLifecycle()
-    val still = remember(channel?.id, version) {
-        channel?.let { ch -> GuavaFrameGrab.file(context).takeIf { GuavaFrameGrab.capturedChannel(context) == ch.id } }
+private fun BoxScope.ChannelMosaic(channels: List<ChannelEntity>) {
+    if (channels.isEmpty()) {
+        OwnTVIcon(OwnTVIcon.LIVE_TV, GuavaPink, Modifier.align(Alignment.Center).padding(bottom = 80.mpx).size(110.mpx))
+        return
     }
-    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF1E3D2A), Color(0xFF6B3A4E)))))
-    if (still != null) {
-        AsyncImage(
-            model = coil3.request.ImageRequest.Builder(context)
-                .data(android.net.Uri.fromFile(still))
-                .memoryCacheKey("guava-live-still-$version-${still.lastModified()}")
-                .build(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-    } else {
-        OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.25f), Modifier.align(Alignment.Center).padding(bottom = 90.mpx).size(110.mpx))
-    }
-    if (channel == null) return
-    val now = guide?.now
+    val cells = channels.distinctBy { it.id }.take(6)
     Column(
-        Modifier.align(Alignment.BottomStart).padding(start = 16.mpx, end = 16.mpx, bottom = 120.mpx).fillMaxWidth()
-            .clip(RoundedCornerShape(14.mpx)).background(Color(0xC708100B))
-            .padding(horizontal = 12.mpx, vertical = 10.mpx),
+        Modifier.fillMaxSize().padding(start = 16.mpx, end = 16.mpx, top = 60.mpx, bottom = 100.mpx),
+        verticalArrangement = Arrangement.spacedBy(10.mpx),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!channel.logoUrl.isNullOrBlank()) {
-                AsyncImage(model = channel.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(54.mpx, 36.mpx))
-                Spacer(Modifier.width(10.mpx))
+        for (r in 0 until 2) {
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
+                for (c in 0 until 3) {
+                    val ch = cells.getOrNull(r * 3 + c)
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.mpx))
+                            .background(Color.White.copy(alpha = if (ch != null) 0.10f else 0.04f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (ch != null) {
+                            if (!ch.logoUrl.isNullOrBlank()) {
+                                AsyncImage(model = ch.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(14.mpx))
+                            } else {
+                                Text(ch.name, style = stageText(15, 700), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(8.mpx))
+                            }
+                        }
+                    }
+                }
             }
-            Text(now?.title ?: channel.name, style = stageText(19, 800), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        }
-        if (now != null && now.stopMs > now.startMs) {
-            val nowMs = remember(guide) { System.currentTimeMillis() }
-            val progress = ((nowMs - now.startMs).toFloat() / (now.stopMs - now.startMs)).coerceIn(0f, 1f)
-            val left = ((now.stopMs - nowMs) / 60_000L).toInt().coerceAtLeast(0)
-            Spacer(Modifier.height(8.mpx))
-            Box(Modifier.fillMaxWidth().height(5.mpx).clip(RoundedCornerShape(3.mpx)).background(Color.White.copy(alpha = 0.25f))) {
-                Box(Modifier.fillMaxWidth(progress).height(5.mpx).background(GuavaPink))
-            }
-            Spacer(Modifier.height(4.mpx))
-            Text(stringResource(R.string.guava_banner_minutes_left, left), style = stageText(14, 500), color = Color(0xFFD7DED9), maxLines = 1)
         }
     }
 }
