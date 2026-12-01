@@ -433,6 +433,9 @@ class LiveViewModel(
     /** Catch-up and live-rewind archive URL construction — see [LiveArchiveUrls]. */
     private val archiveUrls = LiveArchiveUrls(sourceDao, xtreamClient, streamUrlResolver, settings)
 
+    /** Guavaplayer: now/next for any channel (the simple Home's TV tile), with the user's guide shift. */
+    suspend fun guideFor(channel: ChannelEntity) = runCatching { epgReader.nowNext(channel, custom.value, epgOffset.value) }.getOrNull()
+
     /** Bumped when a channel's EPG mapping changes so [nowNext] reloads for the same focused channel. */
     private val epgRefresh = MutableStateFlow(0)
 
