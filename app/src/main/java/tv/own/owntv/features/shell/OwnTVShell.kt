@@ -1274,27 +1274,26 @@ fun OwnTVShell(
                         ) }
 
                         selectedSection == MainSection.HOME && guavaSimple -> {
-                            val home by homeVm.uiState.collectAsStateWithLifecycle()
+                            val latest by tv.own.owntv.guava.rememberGuavaLatest(activeProfileId, playerMode)
                             tv.own.owntv.guava.SimpleHomeScreen(
                                 lastChannel = guavaLastChannel,
-                                recentLive = home.recentLive,
-                                continueMovies = home.continueMovies,
-                                continueSeries = home.continueSeries,
-                                moviePosters = (home.continueMovies.mapNotNull { it.posterUrl } + home.favoriteMovies.mapNotNull { it.posterUrl }).filter { it.isNotBlank() }.distinct().take(3),
-                                seriesPosters = (home.continueSeries.mapNotNull { it.posterUrl } + home.favoriteSeries.mapNotNull { it.posterUrl }).filter { it.isNotBlank() }.distinct().take(3),
+                                latestMovies = latest.movies,
+                                latestSeries = latest.series,
                                 onOpenSection = { onSelectSection(it) },
                                 onResumeLastChannel = { ch ->
                                     zapSource = MainSection.LIVE_TV
                                     liveVm.watchFullscreen(ch, emptyList())
                                     if (!liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
                                 },
-                                onPlayChannel = { ch -> scope.launch { if (liveVm.ensurePlayingByIdAsync(ch.id, home.recentLive)) openFullscreen(MainSection.LIVE_TV) } },
-                                onPlayVod = { item ->
-                                    if (item.kind == tv.own.owntv.core.launcher.LauncherContinuationKind.EPISODE) {
-                                        scope.launch { if (seriesVm.playFromHomeAsync(0L, item.targetItemId, item.positionMs) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES) }
-                                    } else {
-                                        scope.launch { if (movieVm.playByIdAsync(item.sourceItemId, item.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES) }
-                                    }
+                                onOpenMovie = { movie ->
+                                    restoreFocus = false
+                                    movieVm.revealMovie(movie)
+                                    onSelectSection(MainSection.MOVIES)
+                                },
+                                onOpenSeries = { series ->
+                                    seriesVm.openSeries(series)
+                                    restoreFocus = true
+                                    onSelectSection(MainSection.SERIES)
                                 },
                                 onChildFocused = { focusedLayer = ShellLayer.CONTENT },
                                 onEntryHook = { homeEntry = it },
@@ -1484,7 +1483,8 @@ fun OwnTVShell(
             }
           }
             tv.own.owntv.features.shell.components.StageStatusCluster(
-                continuePill = continueTarget?.let { target ->
+                // Guavaplayer: the simple Home names the last channel on its TV tile already.
+                continuePill = continueTarget?.takeIf { !(guavaSimple && selectedSection == MainSection.HOME) }?.let { target ->
                     val live = target.kind == tv.own.owntv.features.home.ContinueKind.LIVE
                     tv.own.owntv.features.shell.components.ContinuePill(
                         icon = if (live) OwnTVIcon.LIVE_TV else OwnTVIcon.PLAY,

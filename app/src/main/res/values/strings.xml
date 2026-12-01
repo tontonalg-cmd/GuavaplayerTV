@@ -39,8 +39,8 @@
     <string name="guava_nav_more">More</string>
     <string name="guava_player_night_mode">Night mode: loud scenes softer, dialogue louder</string>
     <string name="simple_home_search">Search for a channel, a movie, a series…</string>
-    <string name="simple_home_resume">Resume</string>
     <string name="simple_home_badge_live">LIVE</string>
     <string name="simple_home_badge_movie">MOVIE</string>
     <string name="simple_home_badge_series">SERIES</string>
+    <string name="simple_home_latest">Latest additions</string>
 </resources>
