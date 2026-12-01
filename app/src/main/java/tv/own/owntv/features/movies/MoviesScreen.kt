@@ -2,6 +2,11 @@
 
 package tv.own.owntv.features.movies
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.PaddingValues
@@ -568,18 +573,29 @@ fun MoviesScreen(
             Box(Modifier.fillMaxSize().then(if (categoriesOpen) Modifier.graphicsLayer { alpha = 0.36f } else Modifier)) {
                 // Guavaplayer: without a backdrop, the poster fills the art area (as the details page does) instead of black.
                 VodCinematicBackdrop(titleInfo?.backdropUrl ?: titleInfo?.posterUrl, series = false, Modifier.align(Alignment.TopEnd))
-                VodHeader(
-                    section = stringResource(R.string.common_nav_movies), category = headerLabel, count = vodCount(false, count).takeUnless { sealed },
-                    showChevron = true, modifier = Modifier.padding(start = fx(40), top = 52.mpx).width(fx(590)),
-                )
-                // Guavaplayer: the search sits in the header line, between the title count and the top-right
-                // cluster, instead of in the toolbar above the posters.
-                StageSearchField(
-                    query = searchQuery, onQueryChange = vm::setSearchQuery,
-                    placeholder = stringResource(R.string.content_search_in, headerLabel),
-                    modifier = Modifier.padding(start = fx(640), top = 52.mpx).width(fx(330)).focusRequester(listSearchFocus).then(searchLeft),
-                    onEditingChange = { searchEditing = it },
-                )
+                // Guavaplayer: the search sits in the header line, right after the title count and centred on
+                // it, instead of in the toolbar above the posters. The header is capped so the search always
+                // ends well before the top-right cluster.
+                Row(
+                    Modifier.padding(start = fx(40), top = 52.mpx),
+                    horizontalArrangement = Arrangement.spacedBy(28.mpx),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VodHeader(
+                        section = stringResource(R.string.common_nav_movies), category = headerLabel, count = vodCount(false, count).takeUnless { sealed },
+                        showChevron = true, modifier = Modifier.widthIn(max = fx(560)),
+                    )
+                    StageSearchField(
+                        query = searchQuery, onQueryChange = vm::setSearchQuery,
+                        placeholder = stringResource(R.string.content_search_in, headerLabel),
+                        modifier = Modifier.width(fx(330))
+                            // More contrast than OwnTV's glass fill, which vanished over bright artwork.
+                            .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(15.mpx))
+                            .border(1.5.mpx, Color.White.copy(alpha = 0.45f), RoundedCornerShape(15.mpx))
+                            .focusRequester(listSearchFocus).then(searchLeft),
+                        onEditingChange = { searchEditing = it },
+                    )
+                }
                 titleInfo?.let { VodHero(it, Modifier.padding(start = fx(40), top = 122.mpx).width(fx(1000)).height(heroH)) }
                 Column(Modifier.padding(top = toolTop).fillMaxSize().then(paneModifier)) {
                     Row(
