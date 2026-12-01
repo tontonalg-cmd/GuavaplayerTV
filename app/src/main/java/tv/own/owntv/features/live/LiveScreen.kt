@@ -864,26 +864,22 @@ fun LiveScreen(
                     }
                     }
                 }
-                // With the preview off the hints stay under the list, where there is nothing else to hold them.
-                if (lockedKey == null && !previewShown) {
-                    tv.own.owntv.ui.stage.StageKeyHints(
-                        liveHints,
-                        // A clear gap under the list, and 40 from the bottom rather than the design's 26:
-                        // TV panels overscan the very edge away.
-                        modifier = Modifier.padding(start = 16.mpx, top = 22.mpx, bottom = 40.mpx),
-                    )
-                }
             }
 
-            // Under the preview, bottom right, so the list runs down to the bottom edge.
-            if (lockedKey == null && previewShown) {
-                tv.own.owntv.ui.stage.StageKeyHints(
-                    liveHints,
-                    // Guavaplayer: kept to the preview column's width so, with large text, the hints wrap
-                    // onto a second line instead of running over the channel list.
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = margin, bottom = 40.mpx).widthIn(max = stageW),
-                )
-            }
+        }
+
+        // Guavaplayer (mockup 8B): the key hints sit at the top, on the title's line, between the title
+        // and the clock, so the list and the preview run down to the bottom with nothing under them.
+        if (lockedKey == null) {
+            val clockReserve = 430.mpx
+            tv.own.owntv.ui.stage.StageKeyHints(
+                liveHints,
+                modifier = if (previewShown) {
+                    Modifier.padding(start = screenW - margin - stageW, top = 40.mpx).widthIn(max = (stageW - clockReserve).coerceAtLeast(200.mpx))
+                } else {
+                    Modifier.align(Alignment.TopEnd).padding(end = margin + clockReserve, top = 40.mpx)
+                },
+            )
         }
 
         // The preview sits outside the dimmed list side: a video surface under a translucent layer goes
