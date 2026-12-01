@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
@@ -31,5 +32,23 @@ object GuavaSettings {
     fun setSimpleMode(profileId: Long, enabled: Boolean) {
         prefs?.edit()?.putBoolean(simpleKey(profileId), enabled)?.apply()
         changes.value++
+    }
+
+    private const val DEFAULTS_KEY = "defaults_v1"
+
+    /**
+     * Guavaplayer's starting look, applied once per install: the Cinematic Movies & Series layout (big
+     * artwork at the top, the grid below; OwnTV keeps the old side-by-side panels after an update), and
+     * bigger text for reading from the couch — interface zoom 100 % instead of 90 %, text 115 %. Zoom and
+     * text are only raised while they are still at OwnTV's defaults, so a size someone chose is kept.
+     */
+    suspend fun applyDefaultsOnce(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_KEY, false)) return
+        settings.setVodLayout(tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC)
+        if (settings.uiZoomPercent.first() == tv.own.owntv.core.theme.UiZoom.DEFAULT) settings.setUiZoomPercent(100)
+        val fonts = settings.fontCustomization.first()
+        if (fonts.sizePercent == tv.own.owntv.core.theme.UiFontScale.DEFAULT) settings.setFontCustomization(fonts.copy(sizePercent = 115))
+        p.edit().putBoolean(DEFAULTS_KEY, true).apply()
     }
 }
