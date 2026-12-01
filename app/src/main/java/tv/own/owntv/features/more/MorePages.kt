@@ -1,5 +1,6 @@
 package tv.own.owntv.features.more
 
+import androidx.compose.foundation.verticalScroll
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -245,7 +246,13 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
                 Text(stringResource(R.string.more_settings_search), style = stageText(19, 500), color = if (focused) StageColors.Text else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Column(Modifier.padding(top = 22.mpx), verticalArrangement = Arrangement.spacedBy(20.mpx)) {
+        // Guavaplayer: scrolls, so with a very large text size the last row is reached instead of cut off
+        // (focus brings each card into view).
+        Column(
+            Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState())
+                .padding(top = 22.mpx, bottom = 24.mpx),
+            verticalArrangement = Arrangement.spacedBy(20.mpx),
+        ) {
             SettingsCards.chunked(3).forEach { row ->
                 // 150 at the default font; a larger app font grows the row rather than cutting the
                 // summary, and the row's cards keep one height.
