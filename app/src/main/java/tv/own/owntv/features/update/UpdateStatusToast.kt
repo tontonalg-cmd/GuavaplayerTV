@@ -49,7 +49,9 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         when (state) {
             UpdateManager.State.UpToDate -> { delay(2_000); manager.reset(); onDone() }
             is UpdateManager.State.Failed -> { delay(2_500); manager.reset(); onDone() }
-            is UpdateManager.State.Available -> runCatching { focus.requestFocus() }
+            // Guavaplayer: asked a few times, so a screen that takes focus as it opens (the simple
+            // Home has no rail and focuses its first tile itself) does not leave the card out of reach.
+            is UpdateManager.State.Available -> repeat(6) { runCatching { focus.requestFocus() }; delay(250) }
             UpdateManager.State.Idle -> onDone()
             else -> Unit
         }
