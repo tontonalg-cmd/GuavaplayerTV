@@ -37,4 +37,5 @@
     <string name="guava_nav_series">Series</string>
     <string name="guava_nav_downloads">Saved</string>
     <string name="guava_nav_more">More</string>
+    <string name="guava_player_night_mode">Night mode: loud scenes softer, dialogue louder</string>
 </resources>

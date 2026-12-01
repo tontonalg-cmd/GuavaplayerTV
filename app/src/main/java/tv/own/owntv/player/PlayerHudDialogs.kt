@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -284,7 +285,21 @@ internal fun SleepTimerDialog(
             }
         }
         item { ScreenOffRow() }
+        // Guavaplayer: the moon button also switches Night mode (Settings › Sound), for watching late at
+        // low volume — one button for "bedtime". Applied at once by the player.
+        item { NightModeRow() }
     }
+}
+
+@Composable
+private fun NightModeRow(settings: tv.own.owntv.core.settings.SettingsRepository = koinInject()) {
+    val on by settings.nightMode.collectAsStateWithLifecycle(initialValue = false)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    tv.own.owntv.ui.stage.StagePopupOption(
+        title = stringResource(R.string.guava_player_night_mode),
+        leading = { f -> tv.own.owntv.ui.stage.StagePopupCheck(on, f) },
+        onClick = { scope.launch { settings.setNightMode(!on) } },
+    )
 }
 
 /**
