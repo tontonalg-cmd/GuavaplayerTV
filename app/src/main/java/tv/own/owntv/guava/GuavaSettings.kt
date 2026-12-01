@@ -43,6 +43,7 @@ object GuavaSettings {
      * text are only raised while they are still at OwnTV's defaults, so a size someone chose is kept.
      */
     suspend fun applyDefaultsOnce(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        applyDefaultsV2Once(settings)
         val p = prefs ?: return
         if (p.getBoolean(DEFAULTS_KEY, false)) return
         settings.setVodLayout(tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC)
@@ -50,5 +51,15 @@ object GuavaSettings {
         val fonts = settings.fontCustomization.first()
         if (fonts.sizePercent == tv.own.owntv.core.theme.UiFontScale.DEFAULT) settings.setFontCustomization(fonts.copy(sizePercent = 115))
         p.edit().putBoolean(DEFAULTS_KEY, true).apply()
+    }
+
+    private const val DEFAULTS_V2_KEY = "defaults_v2"
+
+    /** Second batch of starting choices, once per install: the nav rail runs the full screen height. */
+    suspend fun applyDefaultsV2Once(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V2_KEY, false)) return
+        settings.setNavLength(tv.own.owntv.core.settings.SettingsRepository.NavLength.FULL)
+        p.edit().putBoolean(DEFAULTS_V2_KEY, true).apply()
     }
 }

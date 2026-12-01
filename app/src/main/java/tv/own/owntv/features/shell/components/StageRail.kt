@@ -112,7 +112,10 @@ private val NavSize.openWidth get() = when (this) {
 
 /** The space a docked rail takes from the content, from the screen edge: 28 + 84 capsule, 24 + width with names. */
 fun railDockedReserve(size: NavSize) =
-    if (size == NavSize.COMPACT) (28 + 84 + 16).mpx else (24 + size.openWidth + 16).mpx
+    if (size == NavSize.COMPACT) (GUAVA_RAIL_EDGE + 84 + 16).mpx else (GUAVA_RAIL_EDGE + size.openWidth + 16).mpx
+
+/** Guavaplayer: the rail sits right against the screen's left edge (OwnTV: 24–28) to give content room. */
+private const val GUAVA_RAIL_EDGE = 6
 
 /**
  * Where content starts below the top-right cluster (34 + its 68 height + a gap) on screens that have not
@@ -209,7 +212,7 @@ fun StageRail(
         }
         if (state == RailState.HIDDEN) RailEdgeGlow(Modifier.align(Alignment.CenterStart))
 
-        val edge = if (shown) 24.mpx else 28.mpx
+        val edge = GUAVA_RAIL_EDGE.mpx
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
