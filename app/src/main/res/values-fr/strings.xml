@@ -38,4 +38,9 @@
     <string name="guava_nav_downloads">Téléch.</string>
     <string name="guava_nav_more">Plus</string>
     <string name="guava_player_night_mode">Mode nuit : scènes fortes atténuées, dialogues renforcés</string>
+    <string name="simple_home_search">Rechercher une chaîne, un film, une série…</string>
+    <string name="simple_home_resume">Reprendre</string>
+    <string name="simple_home_badge_live">DIRECT</string>
+    <string name="simple_home_badge_movie">FILM</string>
+    <string name="simple_home_badge_series">SÉRIE</string>
 </resources>

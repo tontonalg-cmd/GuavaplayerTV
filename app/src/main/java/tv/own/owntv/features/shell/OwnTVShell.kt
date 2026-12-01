@@ -1273,19 +1273,34 @@ fun OwnTVShell(
                                 .focusGroup(),
                         ) }
 
-                        selectedSection == MainSection.HOME && guavaSimple -> tv.own.owntv.guava.SimpleHomeScreen(
-                            lastChannel = guavaLastChannel,
-                            onOpenSection = { onSelectSection(it) },
-                            onResumeLastChannel = { ch ->
-                                zapSource = MainSection.LIVE_TV
-                                liveVm.watchFullscreen(ch, emptyList())
-                                if (!liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
-                            },
-                            onChildFocused = { focusedLayer = ShellLayer.CONTENT },
-                            onEntryHook = { homeEntry = it },
-                            contentStart = if (navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED) 64.mpx else 150.mpx,
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        selectedSection == MainSection.HOME && guavaSimple -> {
+                            val home by homeVm.uiState.collectAsStateWithLifecycle()
+                            tv.own.owntv.guava.SimpleHomeScreen(
+                                lastChannel = guavaLastChannel,
+                                recentLive = home.recentLive,
+                                continueMovies = home.continueMovies,
+                                continueSeries = home.continueSeries,
+                                moviePosters = (home.continueMovies.mapNotNull { it.posterUrl } + home.favoriteMovies.mapNotNull { it.posterUrl }).filter { it.isNotBlank() }.distinct().take(3),
+                                seriesPosters = (home.continueSeries.mapNotNull { it.posterUrl } + home.favoriteSeries.mapNotNull { it.posterUrl }).filter { it.isNotBlank() }.distinct().take(3),
+                                onOpenSection = { onSelectSection(it) },
+                                onResumeLastChannel = { ch ->
+                                    zapSource = MainSection.LIVE_TV
+                                    liveVm.watchFullscreen(ch, emptyList())
+                                    if (!liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+                                },
+                                onPlayChannel = { ch -> scope.launch { if (liveVm.ensurePlayingByIdAsync(ch.id, home.recentLive)) openFullscreen(MainSection.LIVE_TV) } },
+                                onPlayVod = { item ->
+                                    if (item.kind == tv.own.owntv.core.launcher.LauncherContinuationKind.EPISODE) {
+                                        scope.launch { if (seriesVm.playFromHomeAsync(0L, item.targetItemId, item.positionMs) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES) }
+                                    } else {
+                                        scope.launch { if (movieVm.playByIdAsync(item.sourceItemId, item.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES) }
+                                    }
+                                },
+                                onChildFocused = { focusedLayer = ShellLayer.CONTENT },
+                                onEntryHook = { homeEntry = it },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
 
                         selectedSection == MainSection.HOME -> HomeScreen(
                             vm = homeVm,
@@ -1499,7 +1514,8 @@ fun OwnTVShell(
                 onPlaylistPillBounds = { playlistPillBounds = it },
                 modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
-            tv.own.owntv.features.shell.components.StageRail(
+            // Guavaplayer simple mode: its Home has no side rail (the three tiles are the menu).
+            if (!(guavaSimple && selectedSection == MainSection.HOME)) tv.own.owntv.features.shell.components.StageRail(
                 state = railState,
                 size = railSize,
                 length = navLength,
