@@ -42,6 +42,6 @@
     <string name="simple_home_badge_live">LIVE</string>
     <string name="simple_home_badge_movie">MOVIE</string>
     <string name="simple_home_badge_series">SERIES</string>
-    <string name="simple_home_latest">Latest additions</string>
     <string name="guava_home_version">Guavaplayer v%1$s</string>
+    <string name="simple_home_resume">Resume</string>
 </resources>

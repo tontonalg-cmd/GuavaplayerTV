@@ -1280,25 +1280,27 @@ fun OwnTVShell(
 
                         selectedSection == MainSection.HOME && guavaSimple -> {
                             val latest by tv.own.owntv.guava.rememberGuavaLatest(activeProfileId, playerMode)
+                            val home by homeVm.uiState.collectAsStateWithLifecycle()
                             tv.own.owntv.guava.SimpleHomeScreen(
                                 lastChannel = guavaLastChannel,
                                 latestMovies = latest.movies,
                                 latestSeries = latest.series,
+                                recentLive = home.recentLive,
+                                continueMovies = home.continueMovies,
+                                continueSeries = home.continueSeries,
+                                onPlayChannel = { ch -> scope.launch { if (liveVm.ensurePlayingByIdAsync(ch.id, home.recentLive)) openFullscreen(MainSection.LIVE_TV) } },
+                                onPlayVod = { item ->
+                                    if (item.kind == tv.own.owntv.core.launcher.LauncherContinuationKind.EPISODE) {
+                                        scope.launch { if (seriesVm.playFromHomeAsync(0L, item.targetItemId, item.positionMs) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES) }
+                                    } else {
+                                        scope.launch { if (movieVm.playByIdAsync(item.sourceItemId, item.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES) }
+                                    }
+                                },
                                 onOpenSection = { onSelectSection(it) },
                                 onResumeLastChannel = { ch ->
                                     zapSource = MainSection.LIVE_TV
                                     liveVm.watchFullscreen(ch, emptyList())
                                     if (!liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
-                                },
-                                onOpenMovie = { movie ->
-                                    restoreFocus = false
-                                    movieVm.revealMovie(movie)
-                                    onSelectSection(MainSection.MOVIES)
-                                },
-                                onOpenSeries = { series ->
-                                    seriesVm.openSeries(series)
-                                    restoreFocus = true
-                                    onSelectSection(MainSection.SERIES)
                                 },
                                 onChildFocused = { focusedLayer = ShellLayer.CONTENT },
                                 onEntryHook = { homeEntry = it },

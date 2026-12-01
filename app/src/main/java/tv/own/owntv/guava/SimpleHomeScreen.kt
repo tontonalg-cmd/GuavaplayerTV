@@ -17,6 +17,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
 import tv.own.owntv.core.database.entity.MovieEntity
+import tv.own.owntv.core.launcher.LauncherContinuationItem
+import tv.own.owntv.core.launcher.LauncherContinuationKind
 import tv.own.owntv.core.database.entity.SeriesEntity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,28 +63,30 @@ import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
-/** One card of the "Latest additions" row. */
-sealed interface SimpleLatest {
-    val addedAt: Long
-    data class Movie(val movie: MovieEntity) : SimpleLatest { override val addedAt get() = movie.addedAt ?: 0L }
-    data class Series(val series: SeriesEntity) : SimpleLatest { override val addedAt get() = series.addedAt ?: 0L }
+/** One card of the "Resume" row: a channel, or a movie / episode with its progress. */
+sealed interface SimpleResume {
+    data class Live(val channel: ChannelEntity) : SimpleResume
+    data class Vod(val item: LauncherContinuationItem) : SimpleResume
 }
 
 /**
  * Guavaplayer simple mode Home (mockup 7, revised): no side rail, the app's own fixed wallpaper behind
  * — a greeting, a large search field and a settings button at the top; three big tiles (Live TV with
- * the last channel, Movies and Series filled with their newest posters); then a row of the latest
- * additions, movies and series mixed.
+ * the last channel, Movies and Series filled with their newest posters); then a "Resume" row of the
+ * last channels, movies and episodes.
  */
 @Composable
 fun SimpleHomeScreen(
     lastChannel: ChannelEntity?,
     latestMovies: List<MovieEntity>,
     latestSeries: List<SeriesEntity>,
+    recentLive: List<ChannelEntity>,
+    continueMovies: List<LauncherContinuationItem>,
+    continueSeries: List<LauncherContinuationItem>,
+    onPlayChannel: (ChannelEntity) -> Unit,
+    onPlayVod: (LauncherContinuationItem) -> Unit,
     onOpenSection: (MainSection) -> Unit,
     onResumeLastChannel: (ChannelEntity) -> Unit,
-    onOpenMovie: (MovieEntity) -> Unit,
-    onOpenSeries: (SeriesEntity) -> Unit,
     onChildFocused: () -> Unit,
     onEntryHook: (((() -> Boolean)?) -> Unit)?,
     modifier: Modifier = Modifier,
@@ -102,9 +106,13 @@ fun SimpleHomeScreen(
         in 12..17 -> R.string.simple_home_good_afternoon
         else -> R.string.simple_home_good_evening
     }
-    val latest = remember(latestMovies, latestSeries) {
-        (latestMovies.map { SimpleLatest.Movie(it) } + latestSeries.map { SimpleLatest.Series(it) })
-            .sortedByDescending { it.addedAt }
+    val resume = remember(recentLive, continueMovies, continueSeries) {
+        val vod = (continueMovies + continueSeries).sortedByDescending { it.lastEngagementAt }
+        buildList<SimpleResume> {
+            recentLive.firstOrNull()?.let { add(SimpleResume.Live(it)) }
+            vod.take(8).forEach { add(SimpleResume.Vod(it)) }
+            recentLive.drop(1).take(4).forEach { add(SimpleResume.Live(it)) }
+        }
     }
     val moviePosters = remember(latestMovies) { latestMovies.mapNotNull { it.posterUrl?.takeIf(String::isNotBlank) }.take(3) }
     val seriesPosters = remember(latestSeries) { latestSeries.mapNotNull { it.posterUrl?.takeIf(String::isNotBlank) }.take(3) }
@@ -180,14 +188,14 @@ fun SimpleHomeScreen(
             ) { PosterStrip(seriesPosters, OwnTVIcon.SERIES) }
         }
 
-        // 3. Latest additions: the newest movies and series, mixed.
-        if (latest.isNotEmpty()) {
+        // 3. Resume: the last channels, movies and episodes, newest first.
+        if (resume.isNotEmpty()) {
             Spacer(Modifier.height(22.mpx))
-            Text(stringResource(R.string.simple_home_latest), style = stageText(26, 800), color = StageColors.Text)
+            Text(stringResource(R.string.simple_home_resume), style = stageText(26, 800), color = StageColors.Text)
             Spacer(Modifier.height(12.mpx))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(20.mpx)) {
-                items(latest, key = { r -> when (r) { is SimpleLatest.Movie -> "m" + r.movie.id; is SimpleLatest.Series -> "s" + r.series.id } }) { r ->
-                    LatestCard(r, onClick = { when (r) { is SimpleLatest.Movie -> onOpenMovie(r.movie); is SimpleLatest.Series -> onOpenSeries(r.series) } })
+                items(resume, key = { r -> when (r) { is SimpleResume.Live -> "l" + r.channel.id; is SimpleResume.Vod -> "v" + r.item.stableKey } }) { r ->
+                    ResumeCard(r, onClick = { when (r) { is SimpleResume.Live -> onPlayChannel(r.channel); is SimpleResume.Vod -> onPlayVod(r.item) } })
                 }
             }
         }
@@ -257,12 +265,8 @@ private fun Badge(text: String, live: Boolean, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LatestCard(r: SimpleLatest, onClick: () -> Unit) {
+private fun ResumeCard(r: SimpleResume, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.mpx)
-    val (name, image, badge) = when (r) {
-        is SimpleLatest.Movie -> Triple(r.movie.name, r.movie.backdropUrl ?: r.movie.posterUrl, R.string.simple_home_badge_movie)
-        is SimpleLatest.Series -> Triple(r.series.name, r.series.backdropUrl ?: r.series.posterUrl, R.string.simple_home_badge_series)
-    }
     StageSurface(
         onClick = onClick,
         radius = 16.mpx,
@@ -271,20 +275,43 @@ private fun LatestCard(r: SimpleLatest, onClick: () -> Unit) {
         modifier = Modifier.size(300.mpx, 170.mpx),
     ) { _ ->
         Box(Modifier.fillMaxSize().clip(shape)) {
-            if (!image.isNullOrBlank()) {
-                AsyncImage(model = image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            when (r) {
+                is SimpleResume.Live -> {
+                    if (!r.channel.logoUrl.isNullOrBlank()) {
+                        AsyncImage(model = r.channel.logoUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.Center).padding(bottom = 30.mpx).size(100.mpx))
+                    }
+                    Badge(stringResource(R.string.simple_home_badge_live), live = true, modifier = Modifier.align(Alignment.TopStart).padding(10.mpx))
+                }
+                is SimpleResume.Vod -> {
+                    if (!r.item.posterUrl.isNullOrBlank()) {
+                        AsyncImage(model = r.item.posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
+                    Badge(
+                        stringResource(if (r.item.kind == LauncherContinuationKind.EPISODE) R.string.simple_home_badge_series else R.string.simple_home_badge_movie),
+                        live = false,
+                        modifier = Modifier.align(Alignment.TopStart).padding(10.mpx),
+                    )
+                }
             }
-            Badge(stringResource(badge), live = false, modifier = Modifier.align(Alignment.TopStart).padding(10.mpx))
-            Text(
-                name,
-                style = stageText(17, 700),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth()
+            Column(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE6000000))))
                     .padding(start = 12.mpx, end = 12.mpx, top = 24.mpx, bottom = 10.mpx),
-            )
+            ) {
+                val sep = stringResource(R.string.content_epg_bits_separator)
+                val title = when (r) {
+                    is SimpleResume.Live -> r.channel.name
+                    is SimpleResume.Vod -> listOfNotNull(r.item.containerTitle?.takeIf { r.item.kind == LauncherContinuationKind.EPISODE }, r.item.title).joinToString(sep)
+                }
+                Text(title, style = stageText(17, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (r is SimpleResume.Vod && r.item.durationMs > 0) {
+                    val progress = (r.item.positionMs.toFloat() / r.item.durationMs).coerceIn(0f, 1f)
+                    Spacer(Modifier.height(6.mpx))
+                    Box(Modifier.fillMaxWidth().height(5.mpx).clip(RoundedCornerShape(3.mpx)).background(Color.White.copy(alpha = 0.25f))) {
+                        Box(Modifier.fillMaxWidth(progress).height(5.mpx).background(GuavaPink))
+                    }
+                }
+            }
         }
     }
 }
