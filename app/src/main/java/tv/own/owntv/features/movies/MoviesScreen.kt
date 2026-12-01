@@ -566,17 +566,18 @@ fun MoviesScreen(
             val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx
             val toolTop = 122.mpx + heroH
             Box(Modifier.fillMaxSize().then(if (categoriesOpen) Modifier.graphicsLayer { alpha = 0.36f } else Modifier)) {
-                VodCinematicBackdrop(titleInfo?.backdropUrl, series = false, Modifier.align(Alignment.TopEnd))
+                // Guavaplayer: without a backdrop, the poster fills the art area (as the details page does) instead of black.
+                VodCinematicBackdrop(titleInfo?.backdropUrl ?: titleInfo?.posterUrl, series = false, Modifier.align(Alignment.TopEnd))
                 VodHeader(
                     section = stringResource(R.string.common_nav_movies), category = headerLabel, count = vodCount(false, count).takeUnless { sealed },
-                    showChevron = true, modifier = Modifier.padding(start = fx(40), top = 52.mpx).width(fx(700)),
+                    showChevron = true, modifier = Modifier.padding(start = fx(40), top = 52.mpx).width(fx(590)),
                 )
                 // Guavaplayer: the search sits in the header line, between the title count and the top-right
                 // cluster, instead of in the toolbar above the posters.
                 StageSearchField(
                     query = searchQuery, onQueryChange = vm::setSearchQuery,
                     placeholder = stringResource(R.string.content_search_in, headerLabel),
-                    modifier = Modifier.padding(start = fx(760), top = 52.mpx).width(fx(360)).focusRequester(listSearchFocus).then(searchLeft),
+                    modifier = Modifier.padding(start = fx(640), top = 52.mpx).width(fx(330)).focusRequester(listSearchFocus).then(searchLeft),
                     onEditingChange = { searchEditing = it },
                 )
                 titleInfo?.let { VodHero(it, Modifier.padding(start = fx(40), top = 122.mpx).width(fx(1000)).height(heroH)) }

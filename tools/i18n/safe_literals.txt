@@ -985,6 +985,7 @@
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v1
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v2
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v3
+1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v4
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	epg_auto_$sourceId
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	guavaplayer
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	simple_mode_$profileId

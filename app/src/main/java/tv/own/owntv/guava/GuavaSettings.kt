@@ -45,6 +45,7 @@ object GuavaSettings {
     suspend fun applyDefaultsOnce(settings: tv.own.owntv.core.settings.SettingsRepository) {
         applyDefaultsV2Once(settings)
         applyDefaultsV3Once(settings)
+        applyDefaultsV4Once(settings)
         val p = prefs ?: return
         if (p.getBoolean(DEFAULTS_KEY, false)) return
         settings.setVodLayout(tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC)
@@ -57,6 +58,16 @@ object GuavaSettings {
     private fun epgAutoKey(sourceId: Long) = "epg_auto_$sourceId"
     fun isEpgAutoDone(sourceId: Long): Boolean = prefs?.getBoolean(epgAutoKey(sourceId), false) ?: true
     fun markEpgAutoDone(sourceId: Long) { prefs?.edit()?.putBoolean(epgAutoKey(sourceId), true)?.apply() }
+
+    private const val DEFAULTS_V4_KEY = "defaults_v4"
+
+    /** Fourth batch, once per install: the TV Guide's preview plays the focused channel, not only on OK. */
+    suspend fun applyDefaultsV4Once(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V4_KEY, false)) return
+        settings.setGuidePreviewOnOk(false)
+        p.edit().putBoolean(DEFAULTS_V4_KEY, true).apply()
+    }
 
     private const val DEFAULTS_V3_KEY = "defaults_v3"
 
