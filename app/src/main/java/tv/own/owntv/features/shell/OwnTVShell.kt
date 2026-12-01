@@ -1567,6 +1567,16 @@ fun OwnTVShell(
           tv.own.owntv.features.shell.components.SyncStatusPill(modifier = Modifier.align(Alignment.BottomCenter))
       }
 
+      // Guavaplayer: the installed version, small in the bottom-right corner of Home (simple or full).
+      if (selectedSection == MainSection.HOME && playerMode == PlayerMode.NONE) {
+          androidx.tv.material3.Text(
+              stringResource(R.string.guava_home_version, tv.own.owntv.BuildConfig.VERSION_NAME),
+              style = tv.own.owntv.ui.theme.stageText(15, 600),
+              color = tv.own.owntv.ui.theme.StageColors.Dim,
+              modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.mpx, bottom = 10.mpx),
+          )
+      }
+
       // Player surface — hoisted so it persists across fullscreen <-> mini (same call site = the
       // SurfaceView isn't recreated when docking/expanding, so playback never blips). NOT composed in
       // AUDIO mode: there's no video surface — audio plays and the top-bar now-playing bar drives it.

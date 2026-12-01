@@ -43,4 +43,5 @@
     <string name="simple_home_badge_movie">FILM</string>
     <string name="simple_home_badge_series">SÉRIE</string>
     <string name="simple_home_latest">Derniers ajouts</string>
+    <string name="guava_home_version">Guavaplayer v%1$s</string>
 </resources>
