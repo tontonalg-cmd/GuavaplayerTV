@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -878,7 +879,9 @@ fun LiveScreen(
             if (lockedKey == null && previewShown) {
                 tv.own.owntv.ui.stage.StageKeyHints(
                     liveHints,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = margin, bottom = 40.mpx),
+                    // Guavaplayer: kept to the preview column's width so, with large text, the hints wrap
+                    // onto a second line instead of running over the channel list.
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = margin, bottom = 40.mpx).widthIn(max = stageW),
                 )
             }
         }
