@@ -36,12 +36,24 @@ fun rememberGuavaLatest(profileId: Long?, key: Any?, count: Int = 12): State<Gua
                 val movieIds = activeSourceIds(settings, sourceDao, pid, MediaType.MOVIE)
                 val seriesIds = activeSourceIds(settings, sourceDao, pid, MediaType.SERIES)
                 GuavaLatestContent(
-                    movies = if (movieIds.isEmpty()) emptyList() else firstPage(movieDao.pagingAllDateAdded(movieIds), count),
-                    series = if (seriesIds.isEmpty()) emptyList() else firstPage(seriesDao.pagingAllDateAdded(seriesIds), count),
+                    movies = if (movieIds.isEmpty()) emptyList() else preferFrench(firstPage(movieDao.pagingAllDateAdded(movieIds), SCAN), count) { it.name },
+                    series = if (seriesIds.isEmpty()) emptyList() else preferFrench(firstPage(seriesDao.pagingAllDateAdded(seriesIds), SCAN), count) { it.name },
                 )
             }.getOrDefault(GuavaLatestContent())
         }
     }
+}
+
+/** How many of the newest titles are read to find French ones among them. */
+private const val SCAN = 200
+
+/** Titles the providers mark as French: "FR - …", "FR| …", "[FR] …", "VF", "FRENCH". */
+private val FRENCH = Regex("""^\W*(FR|VF|VFF|FRENCH)\b|\b(VF|VFF|FRENCH)\b""", RegexOption.IGNORE_CASE)
+
+/** The French titles first; the others only when there are too few French ones to fill the screen. */
+private fun <T> preferFrench(items: List<T>, count: Int, name: (T) -> String): List<T> {
+    val fr = items.filter { FRENCH.containsMatchIn(name(it)) }
+    return if (fr.size >= 3) fr.take(count) else items.take(count)
 }
 
 private suspend fun <T : Any> firstPage(source: PagingSource<Int, T>, count: Int): List<T> {
