@@ -42,7 +42,11 @@ object GuavaSettings {
      * bigger text for reading from the couch — interface zoom 100 % instead of 90 %, text 115 %. Zoom and
      * text are only raised while they are still at OwnTV's defaults, so a size someone chose is kept.
      */
-    suspend fun applyDefaultsOnce(settings: tv.own.owntv.core.settings.SettingsRepository) {
+    suspend fun applyDefaultsOnce(
+        settings: tv.own.owntv.core.settings.SettingsRepository,
+        clearMetadataCache: suspend () -> Unit = {},
+    ) {
+        applyDefaultsV5Once(settings, clearMetadataCache)
         applyDefaultsV2Once(settings)
         applyDefaultsV3Once(settings)
         applyDefaultsV4Once(settings)
@@ -58,6 +62,26 @@ object GuavaSettings {
     private fun epgAutoKey(sourceId: Long) = "epg_auto_$sourceId"
     fun isEpgAutoDone(sourceId: Long): Boolean = prefs?.getBoolean(epgAutoKey(sourceId), false) ?: true
     fun markEpgAutoDone(sourceId: Long) { prefs?.edit()?.putBoolean(epgAutoKey(sourceId), true)?.apply() }
+
+    private const val DEFAULTS_V5_KEY = "defaults_v5"
+
+    /**
+     * Fifth batch, once per install: movie and series summaries from TMDB in French (OwnTV asks TMDB in
+     * English unless told otherwise), with TMDB enrichment on. Only when no language was chosen yet; the
+     * cached English summaries are dropped so the French ones come in.
+     */
+    suspend fun applyDefaultsV5Once(settings: tv.own.owntv.core.settings.SettingsRepository, clearMetadataCache: suspend () -> Unit) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V5_KEY, false)) return
+        if (settings.metadataMode.first() == tv.own.owntv.core.metadata.MetadataMode.PROVIDER) {
+            settings.setMetadataMode(tv.own.owntv.core.metadata.MetadataMode.PROVIDER_PLUS_TMDB)
+        }
+        if (settings.metadataLanguage.first().isBlank()) {
+            settings.setMetadataLanguage("fr")
+            runCatching { clearMetadataCache() }
+        }
+        p.edit().putBoolean(DEFAULTS_V5_KEY, true).apply()
+    }
 
     private const val DEFAULTS_V4_KEY = "defaults_v4"
 

@@ -156,6 +156,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             runCatching {
                 tv.own.owntv.guava.GuavaSettings.applyDefaultsOnce(
                     GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>(),
+                    clearMetadataCache = { GlobalContext.get().get<tv.own.owntv.core.metadata.MetadataRepository>().clearCacheForLanguageChange() },
                 )
             }
         }

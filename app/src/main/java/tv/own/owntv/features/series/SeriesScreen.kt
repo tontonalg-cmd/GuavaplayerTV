@@ -21,6 +21,9 @@ import tv.own.owntv.features.categorylock.focusListAfterSheet
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.shell.components.GUAVA_HERO_H
+import tv.own.owntv.features.shell.components.GUAVA_POSTER_H
+import tv.own.owntv.features.shell.components.GUAVA_POSTER_W
 import tv.own.owntv.features.shell.components.VodCinematicBackdrop
 import tv.own.owntv.features.shell.components.VodDetailsCard
 import tv.own.owntv.features.shell.components.VodGroupDetails
@@ -638,7 +641,9 @@ private fun SeriesGrid(
         val screenW = maxWidth
         fun fx(px: Int) = screenW * (px / 1920f)
         if (cinematic) {
-            val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx
+            // Guavaplayer (mockup 11): a compact hero (title, meta line, two-line synopsis) so two rows of
+            // posters fit under it; a custom details height from Settings still wins.
+            val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else GUAVA_HERO_H
             val toolTop = 122.mpx + heroH
             Box(Modifier.fillMaxSize().then(if (categoriesOpen) Modifier.graphicsLayer { alpha = 0.36f } else Modifier)) {
                 // Guavaplayer: without a backdrop, the poster fills the art area (as the details page does) instead of black.
@@ -666,7 +671,7 @@ private fun SeriesGrid(
                         onEditingChange = { searchEditing = it },
                     )
                 }
-                titleInfo?.let { VodHero(it, Modifier.padding(start = fx(40), top = 122.mpx).width(fx(1000)).height(heroH)) }
+                titleInfo?.let { VodHero(it, Modifier.padding(start = fx(40), top = 122.mpx).width(fx(1000)).height(heroH), compact = panelShares == null) }
                 Column(Modifier.padding(top = toolTop).fillMaxSize().then(paneModifier)) {
                     Row(
                         Modifier.padding(start = fx(24), end = fx(64)).fillMaxWidth()
@@ -688,7 +693,7 @@ private fun SeriesGrid(
                         // (a grid, not a single row). Glow room on every side.
                         val glowRoom = 24.mpx
                         val rowW = screenW - fx(40) - fx(64)
-                        val columns = ((rowW + 26.mpx) / 222.mpx).toInt().coerceAtLeast(1)
+                        val columns = ((rowW + 26.mpx) / (GUAVA_POSTER_W + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
                         // top padding is only the room the focused poster's lift and ring need.
                         Spacer(Modifier.height(14.mpx))
@@ -706,7 +711,7 @@ private fun SeriesGrid(
                                     StagePoster(
                                         title = show.name,
                                         rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
-                                        width = 196.mpx, height = 294.mpx,
+                                        width = GUAVA_POSTER_W, height = GUAVA_POSTER_H,
                                         progress = seriesProgress[show.id],
                                         onClick = { onOpenAt(index); vm.openSeries(show) },
                                         onLongClick = { openMenu(show, index) },

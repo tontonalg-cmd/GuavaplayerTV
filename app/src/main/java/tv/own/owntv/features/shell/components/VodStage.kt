@@ -225,10 +225,10 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
  * leaves the poster row.
  */
 @Composable
-internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier) {
+internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier, compact: Boolean = false) {
     Column(modifier.clipToBounds()) {
         var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
-        Box(Modifier.fillMaxWidth().height(170.mpx), contentAlignment = Alignment.BottomStart) {
+        Box(Modifier.fillMaxWidth().height(if (compact) 96.mpx else 170.mpx), contentAlignment = Alignment.BottomStart) {
             if (!info.logoUrl.isNullOrBlank() && !logoFailed) {
                 StageTitleArt(
                     url = info.logoUrl,
@@ -237,13 +237,13 @@ internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                VodHeroTitle(info.title)
+                VodHeroTitle(info.title, maxSize = if (compact) 56 else 92)
             }
         }
         VodMeta(
             parts = listOfNotNull(info.year?.toString(), info.genres.takeIf { it.isNotEmpty() }?.joinToString(", "), info.runtimeSecs?.let { vodRuntime(it) }),
             rating = info.rating, tags = info.tags, size = 20,
-            modifier = Modifier.padding(top = 18.mpx, bottom = 12.mpx),
+            modifier = Modifier.padding(top = if (compact) 10.mpx else 18.mpx, bottom = if (compact) 8.mpx else 12.mpx),
         )
         info.plot?.takeIf { it.isNotBlank() }?.let {
             Text(
@@ -251,7 +251,7 @@ internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier) {
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 860.mpx),
             )
         }
-        if (info.cast.isNotEmpty()) VodCast(info.cast, 6, Modifier.padding(top = 20.mpx))
+        if (!compact && info.cast.isNotEmpty()) VodCast(info.cast, 6, Modifier.padding(top = 20.mpx))
     }
 }
 
@@ -261,14 +261,14 @@ internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier) {
  * page's header. A leading provider tag ("|MULTI| ") is not part of a headline.
  */
 @Composable
-internal fun VodHeroTitle(title: String, modifier: Modifier = Modifier) {
+internal fun VodHeroTitle(title: String, modifier: Modifier = Modifier, maxSize: Int = 92) {
     BasicText(
         HeadlineTitle.of(title),
         modifier,
-        style = stageText(92, 800, (-2.5f / 92f).em).copy(lineHeight = 1.02.em, color = StageColors.Text),
+        style = stageText(maxSize, 800, (-2.5f / 92f).em).copy(lineHeight = 1.02.em, color = StageColors.Text),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = 48.mpxSp, maxFontSize = 92.mpxSp, stepSize = 4.mpxSp),
+        autoSize = TextAutoSize.StepBased(minFontSize = (if (maxSize < 92) 32 else 48).mpxSp, maxFontSize = maxSize.mpxSp, stepSize = 4.mpxSp),
     )
 }
 
@@ -635,3 +635,8 @@ internal class VodStepper(private val scope: CoroutineScope, private val state: 
         }
     }
 }
+
+/** Guavaplayer (mockup 11): the compact Cinematic hero's height and its smaller posters — two rows fit. */
+internal val GUAVA_HERO_H get() = 236.mpx
+internal val GUAVA_POSTER_W get() = 170.mpx
+internal val GUAVA_POSTER_H get() = 255.mpx
