@@ -81,6 +81,8 @@ fun StageSearchField(
     val interaction = remember { MutableInteractionSource() }
     val pillFocused by interaction.collectIsFocusedAsState()
     var editing by remember { mutableStateOf(false) }
+    // Guavaplayer (mockup 12): OK first asks how to type — remote keyboard or phone.
+    var choosing by remember { mutableStateOf(false) }
     // After the page's own focus restore has run, so it cannot take the field straight back.
     LaunchedEffect(autoEdit) { if (autoEdit) { kotlinx.coroutines.delay(250); editing = true } }
     val pillFocus = remember { FocusRequester() }
@@ -114,7 +116,7 @@ fun StageSearchField(
             .background(StageColors.ControlFill, RoundedCornerShape(radius))
             .then(if (pillFocused || editing) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), radius.toPx()) } else Modifier)
             .focusRequester(pillFocus)
-            .clickable(interaction, null) { if (onActivate != null) onActivate() else editing = true },
+            .clickable(interaction, null) { if (onActivate != null) onActivate() else choosing = true },
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
@@ -160,6 +162,17 @@ fun StageSearchField(
                 )
             }
         }
+    }
+    if (choosing) {
+        tv.own.owntv.guava.GuavaTextEntryDialog(
+            title = placeholder,
+            value = query,
+            password = false,
+            onValueChange = onQueryChange,
+            onUseKeyboard = { choosing = false; editing = true },
+            onValidate = { choosing = false; runCatching { pillFocus.requestFocus() } },
+            onDismiss = { choosing = false; runCatching { pillFocus.requestFocus() } },
+        )
     }
 }
 

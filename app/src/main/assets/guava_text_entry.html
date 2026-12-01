@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guavaplayer</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: linear-gradient(160deg, #13241A 0%, #0B1610 60%, #2A1620 100%); color: #F4F1EC; }
+  main { max-width: 520px; margin: 0 auto; padding: 28px 20px; display: flex; flex-direction: column; gap: 18px; }
+  header { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+  .waiting { color: #C9D6CC; font-size: 15px; }
+  .waiting b { display: block; color: #F4F1EC; font-size: 20px; margin-top: 4px; }
+  input { width: 100%; box-sizing: border-box; font-size: 20px; padding: 14px 16px; border-radius: 14px;
+          border: 2px solid #52DBC8; background: #13241A; color: #F4F1EC; outline: none; }
+  .hint { font-size: 13px; color: #A9BBAE; }
+  button { font-size: 18px; font-weight: 800; padding: 15px; border: 0; border-radius: 26px;
+           background: #52DBC8; color: #08140D; }
+  .status { min-height: 20px; font-size: 15px; color: #F7A1B9; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg width="36" height="36" viewBox="0 0 44 44" aria-hidden="true"><circle cx="26" cy="20" r="14" fill="#6FA35B"/><circle cx="18" cy="26" r="13" fill="#F7A1B9" stroke="#3F7A3A" stroke-width="3"/></svg>
+    Guavaplayer
+  </header>
+  <div class="waiting">{{waiting}}<b>{{title}}</b></div>
+  <input id="t" type="{{type}}" value="{{value}}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus>
+  <div class="hint">{{hint}}</div>
+  <button id="send">{{send}}</button>
+  <div class="status" id="status"></div>
+</main>
+<script>
+  const base = location.pathname.replace(/\/$/, '');
+  const field = document.getElementById('t');
+  const status = document.getElementById('status');
+  let timer = null;
+  function post(kind) {
+    return fetch(base + '/' + kind, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: field.value })
+      .then(r => { if (!r.ok) throw 0; })
+      .catch(() => { status.textContent = '{{lost}}'; throw 0; });
+  }
+  field.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => post('text').catch(() => {}), 150); });
+  function done() {
+    clearTimeout(timer);
+    post('done').then(() => { status.textContent = '{{sent}}'; field.blur(); }).catch(() => {});
+  }
+  document.getElementById('send').addEventListener('click', done);
+  field.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); done(); } });
+  field.focus();
+  field.setSelectionRange(field.value.length, field.value.length);
+</script>
+</body>
+</html>

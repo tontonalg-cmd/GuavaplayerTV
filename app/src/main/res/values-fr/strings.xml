@@ -44,4 +44,18 @@
     <string name="simple_home_badge_series">SÉRIE</string>
     <string name="guava_home_version">Guavaplayer v%1$s</string>
     <string name="simple_home_resume">Reprendre</string>
+    <string name="guava_entry_keyboard">Taper avec la télécommande</string>
+    <string name="guava_entry_keyboard_sub">Clavier Fire TV · maintenez 🎤 pour dicter</string>
+    <string name="guava_entry_validate">Valider</string>
+    <string name="guava_entry_validate_sub">Garde le texte ci-dessus</string>
+    <string name="guava_entry_phone">Taper depuis mon téléphone</string>
+    <string name="guava_entry_phone_sub">Scannez avec l\'appareil photo ou ouvrez %1$s (même Wi-Fi)</string>
+    <string name="guava_entry_no_network">Pas de réseau local : connectez la TV au Wi-Fi pour taper depuis un téléphone.</string>
+    <string name="guava_entry_received">● reçu du téléphone</string>
+    <string name="guava_entry_empty">(vide)</string>
+    <string name="guava_entry_page_waiting">La TV attend :</string>
+    <string name="guava_entry_page_hint">Le texte apparaît sur la TV pendant que vous tapez. Coller fonctionne aussi (clé, adresse…).</string>
+    <string name="guava_entry_page_send">Envoyer et valider</string>
+    <string name="guava_entry_page_sent">Envoyé ✓ Vous pouvez fermer cette page.</string>
+    <string name="guava_entry_page_lost">La TV n\'écoute plus : rappuyez sur OK dans le champ.</string>
 </resources>

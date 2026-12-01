@@ -44,4 +44,18 @@
     <string name="simple_home_badge_series">SERIES</string>
     <string name="guava_home_version">Guavaplayer v%1$s</string>
     <string name="simple_home_resume">Resume</string>
+    <string name="guava_entry_keyboard">Type with the remote</string>
+    <string name="guava_entry_keyboard_sub">Fire TV keyboard · hold 🎤 to dictate</string>
+    <string name="guava_entry_validate">Validate</string>
+    <string name="guava_entry_validate_sub">Keep the text above</string>
+    <string name="guava_entry_phone">Type from my phone</string>
+    <string name="guava_entry_phone_sub">Scan with the camera or open %1$s (same Wi-Fi)</string>
+    <string name="guava_entry_no_network">No home network: connect the TV to Wi-Fi to type from a phone.</string>
+    <string name="guava_entry_received">● from the phone</string>
+    <string name="guava_entry_empty">(empty)</string>
+    <string name="guava_entry_page_waiting">The TV is waiting for:</string>
+    <string name="guava_entry_page_hint">The text appears on the TV as you type. Pasting works too (key, address…).</string>
+    <string name="guava_entry_page_send">Send and validate</string>
+    <string name="guava_entry_page_sent">Sent ✓ You can close this page.</string>
+    <string name="guava_entry_page_lost">The TV is not listening any more: press OK on the field again.</string>
 </resources>

@@ -917,6 +917,8 @@ fun StageFieldRow(
     val a = stageAccent
     val panel = LocalSettingsPanel.current
     var editing by remember { mutableStateOf(false) }
+    // Guavaplayer (mockup 12): OK first asks how to type — remote keyboard or phone.
+    var choosing by remember { mutableStateOf(false) }
     var shown by remember { mutableStateOf(false) }
     val rowFocus = remember { FocusRequester() }
     val fieldFocus = remember { FocusRequester() }
@@ -942,7 +944,7 @@ fun StageFieldRow(
         }
     }
     StageSurface(
-        onClick = { editing = true },
+        onClick = { choosing = true },
         radius = StageRadii.Row,
         focusStyle = StageFocus.FX,
         // While the keyboard is up the field holds focus, so the row keeps its focused look itself.
@@ -1016,6 +1018,17 @@ fun StageFieldRow(
             }
             if (lit && !editing) Text(stringResource(R.string.common_edit), style = stageText(18, 700), color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+    if (choosing) {
+        tv.own.owntv.guava.GuavaTextEntryDialog(
+            title = label,
+            value = value,
+            password = password,
+            onValueChange = onValueChange,
+            onUseKeyboard = { choosing = false; editing = true },
+            onValidate = { choosing = false; runCatching { rowFocus.requestFocus() }; onDone() },
+            onDismiss = { choosing = false; runCatching { rowFocus.requestFocus() } },
+        )
     }
 }
 
