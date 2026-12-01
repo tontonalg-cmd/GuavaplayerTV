@@ -108,10 +108,11 @@ fun SimpleHomeScreen(
     }
     val resume = remember(recentLive, continueMovies, continueSeries) {
         val vod = (continueMovies + continueSeries).sortedByDescending { it.lastEngagementAt }
+        val stations = recentLive.distinctBy { it.logoUrl?.takeIf(String::isNotBlank) ?: it.name.lowercase() }
         buildList<SimpleResume> {
-            recentLive.firstOrNull()?.let { add(SimpleResume.Live(it)) }
+            stations.firstOrNull()?.let { add(SimpleResume.Live(it)) }
             vod.take(8).forEach { add(SimpleResume.Vod(it)) }
-            recentLive.drop(1).take(4).forEach { add(SimpleResume.Live(it)) }
+            stations.drop(1).take(4).forEach { add(SimpleResume.Live(it)) }
         }
     }
     val moviePosters = remember(latestMovies) { latestMovies.mapNotNull { it.posterUrl?.takeIf(String::isNotBlank) }.take(3) }
@@ -321,7 +322,9 @@ private fun BoxScope.ChannelMosaic(channels: List<ChannelEntity>) {
         OwnTVIcon(OwnTVIcon.LIVE_TV, GuavaPink, Modifier.align(Alignment.Center).padding(bottom = 80.mpx).size(110.mpx))
         return
     }
-    val cells = channels.distinctBy { it.id }.take(6)
+    // One cell per station: the same channel in several qualities or packs ("TF1 4K", "VIP: TF1") shares
+    // its logo, so the logo (or, without one, the name) decides what counts as a duplicate.
+    val cells = channels.distinctBy { it.logoUrl?.takeIf(String::isNotBlank) ?: it.name.lowercase() }.take(6)
     Column(
         Modifier.fillMaxSize().padding(start = 16.mpx, end = 16.mpx, top = 60.mpx, bottom = 100.mpx),
         verticalArrangement = Arrangement.spacedBy(10.mpx),
