@@ -44,6 +44,7 @@ object GuavaSettings {
      */
     suspend fun applyDefaultsOnce(settings: tv.own.owntv.core.settings.SettingsRepository) {
         applyDefaultsV2Once(settings)
+        applyDefaultsV3Once(settings)
         val p = prefs ?: return
         if (p.getBoolean(DEFAULTS_KEY, false)) return
         settings.setVodLayout(tv.own.owntv.core.settings.SettingsRepository.VodLayout.CINEMATIC)
@@ -51,6 +52,21 @@ object GuavaSettings {
         val fonts = settings.fontCustomization.first()
         if (fonts.sizePercent == tv.own.owntv.core.theme.UiFontScale.DEFAULT) settings.setFontCustomization(fonts.copy(sizePercent = 115))
         p.edit().putBoolean(DEFAULTS_KEY, true).apply()
+    }
+
+    private fun epgAutoKey(sourceId: Long) = "epg_auto_$sourceId"
+    fun isEpgAutoDone(sourceId: Long): Boolean = prefs?.getBoolean(epgAutoKey(sourceId), false) ?: true
+    fun markEpgAutoDone(sourceId: Long) { prefs?.edit()?.putBoolean(epgAutoKey(sourceId), true)?.apply() }
+
+    private const val DEFAULTS_V3_KEY = "defaults_v3"
+
+    /** Third batch, once per install: Live TV with the categories always on screen, and sound in previews. */
+    suspend fun applyDefaultsV3Once(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V3_KEY, false)) return
+        settings.setLiveLayout(tv.own.owntv.core.settings.SettingsRepository.LiveLayout.SEPARATE)
+        settings.setLivePreviewAudio(true)
+        p.edit().putBoolean(DEFAULTS_V3_KEY, true).apply()
     }
 
     private const val DEFAULTS_V2_KEY = "defaults_v2"

@@ -978,8 +978,14 @@
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	**
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	-
 2	technical	app/src/main/java/tv/own/owntv/features/update/UpdateDialog.kt	•
+1	log	app/src/main/java/tv/own/owntv/guava/GuavaEpgAuto.kt	Auto EPG failed for source ${source.id}
+1	log	app/src/main/java/tv/own/owntv/guava/GuavaEpgAuto.kt	Auto EPG watcher stopped
+1	log	app/src/main/java/tv/own/owntv/guava/GuavaEpgAuto.kt	GuavaEpgAuto
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaEpgAuto.kt	guavaplayer-auto
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v1
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v2
+1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	defaults_v3
+1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	epg_auto_$sourceId
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	guavaplayer
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	simple_mode_$profileId
 2	empty	app/src/main/java/tv/own/owntv/player/AudioNowPlayingBar.kt	\0

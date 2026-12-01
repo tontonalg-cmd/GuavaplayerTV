@@ -159,6 +159,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
                 )
             }
         }
+        // Guavaplayer: the provider's TV guide is added and downloaded after a playlist's first import.
+        tv.own.owntv.guava.GuavaEpgAuto.start(appScope)
         // Sports: core decides from Auto rebuild whether the stored board is due ("on every app start",
         // or older than the chosen hours). It reads one small file and touches no database.
         appScope.launch {
