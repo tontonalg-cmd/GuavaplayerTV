@@ -1860,8 +1860,10 @@ fun OwnTVShell(
                                         atMs = watching,
                                     )
                                 }
+                                // Guavaplayer: "Next" is left to the channel banner at the bottom; up here it
+                                // ran into the clock and the channel's own logo.
                                 tv.own.owntv.features.shell.components.LiveEpgCard(
-                                    epg = epg,
+                                    epg = epg?.copy(next = null),
                                     modifier = if (watching == null) Modifier else Modifier.alpha(0.55f),
                                 )
                             }
