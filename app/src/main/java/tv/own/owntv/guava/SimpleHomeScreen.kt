@@ -118,7 +118,7 @@ fun SimpleHomeScreen(
             },
     ) {
         // 1. Greeting, search, settings (the clock and profile stay in the shell's corner).
-        Row(Modifier.fillMaxWidth().padding(end = 330.mpx), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(end = 340.mpx), verticalAlignment = Alignment.CenterVertically) {
             Column {
                 Text(stringResource(greeting), style = stageText(40, 800), color = StageColors.Text, maxLines = 1)
                 Text(stringResource(R.string.simple_home_question), style = stageText(22, 500), color = StageColors.Muted, maxLines = 1)

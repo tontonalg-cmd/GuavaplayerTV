@@ -74,7 +74,24 @@ fun StageStatusCluster(
     modifier: Modifier = Modifier,
     playlistDownFocusRequester: FocusRequester? = null,
     onPlaylistPillBounds: (Rect) -> Unit = {},
+    /** Guavaplayer simple Home: the profile pill sits beside the time, above the date, to free the top row. */
+    pillBesideClock: Boolean = false,
 ) {
+    val playlistPill: @Composable () -> Unit = {
+        StagePill(
+            text = playlistLabel,
+            icon = OwnTVIcon.LAYERS,
+            trailingIcon = if (playlistInteractive) OwnTVIcon.CHEVRON_DOWN else null,
+            onClick = onPlaylistClick,
+            enabled = playlistInteractive,
+            modifier = Modifier
+                .onGloballyPositioned { onPlaylistPillBounds(it.boundsInWindow()) }
+                .focusProperties {
+                    canFocus = pillsFocusable
+                    if (playlistDownFocusRequester != null) down = playlistDownFocusRequester
+                },
+        )
+    }
     Row(
         modifier.padding(end = 64.mpx, top = 34.mpx),
         horizontalArrangement = Arrangement.spacedBy(22.mpx),
@@ -94,21 +111,9 @@ fun StageStatusCluster(
                     modifier = Modifier.focusProperties { canFocus = pillsFocusable },
                 )
             }
-            StagePill(
-                text = playlistLabel,
-                icon = OwnTVIcon.LAYERS,
-                trailingIcon = if (playlistInteractive) OwnTVIcon.CHEVRON_DOWN else null,
-                onClick = onPlaylistClick,
-                enabled = playlistInteractive,
-                modifier = Modifier
-                    .onGloballyPositioned { onPlaylistPillBounds(it.boundsInWindow()) }
-                    .focusProperties {
-                        canFocus = pillsFocusable
-                        if (playlistDownFocusRequester != null) down = playlistDownFocusRequester
-                    },
-            )
+            if (!pillBesideClock) playlistPill()
         }
-        StageClock(weatherInfo, weatherFahrenheit, clockColors)
+        StageClock(weatherInfo, weatherFahrenheit, clockColors, beforeTime = if (pillBesideClock) playlistPill else null)
     }
 }
 
@@ -128,7 +133,7 @@ fun clockColor(stored: String, default: Color): Color = when (stored) {
  * part takes its colour from [colors] (Settings › Appearance › Date, time & weather).
  */
 @Composable
-fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColors) {
+fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColors, beforeTime: (@Composable () -> Unit)? = null) {
     val timeColor = clockColor(colors.time, StageColors.Text)
     val dateColor = clockColor(colors.date, StageColors.Muted)
     val weatherColor = clockColor(colors.weather, StageColors.Muted)
@@ -180,13 +185,16 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
             }
         },
     ) {
-        Text(
-            time,
-            style = stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp),
-            color = timeColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalAlignment = Alignment.CenterVertically) {
+            beforeTime?.invoke()
+            Text(
+                time,
+                style = stageText(40, 700, (-0.5).mpxSp).copy(fontFeatureSettings = "tnum", shadow = shadow, lineHeight = 40.mpxSp),
+                color = timeColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Row(
             Modifier.padding(top = 6.mpx),
             horizontalArrangement = Arrangement.spacedBy(10.mpx),
