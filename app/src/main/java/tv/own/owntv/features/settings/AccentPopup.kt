@@ -87,7 +87,9 @@ fun AccentPopup(
     StageColorPopup(
         eyebrow = stringResource(R.string.settings_group_appearance),
         title = stringResource(R.string.settings_accent),
-        presets = AccentColor.entries.map { ac ->
+        presets = tv.own.owntv.guava.GuavaAccents.all.map { g ->
+            ColorChoice(Color(g.argb), stringResource(g.labelRes)) { onPickCustom(g.hex) }
+        } + AccentColor.entries.map { ac ->
             ColorChoice(ac.primary(true), stringResource(ac.labelRes)) { onPickCustom(""); onPickPreset(ac) }
         },
         start = parseAccentHex(customAccent) ?: accent.primary(true),

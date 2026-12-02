@@ -46,6 +46,7 @@ object GuavaSettings {
         settings: tv.own.owntv.core.settings.SettingsRepository,
         clearMetadataCache: suspend () -> Unit = {},
     ) {
+        applyDefaultsV6Once(settings)
         applyDefaultsV5Once(settings, clearMetadataCache)
         applyDefaultsV2Once(settings)
         applyDefaultsV3Once(settings)
@@ -62,6 +63,21 @@ object GuavaSettings {
     private fun epgAutoKey(sourceId: Long) = "epg_auto_$sourceId"
     fun isEpgAutoDone(sourceId: Long): Boolean = prefs?.getBoolean(epgAutoKey(sourceId), false) ?: true
     fun markEpgAutoDone(sourceId: Long) { prefs?.edit()?.putBoolean(epgAutoKey(sourceId), true)?.apply() }
+
+    private const val DEFAULTS_V6_KEY = "defaults_v6"
+
+    /**
+     * Sixth batch, once per install: Guavaplayer's accent, « Chair de goyave » (mockup 14 B), in place of
+     * OwnTV's teal. Only while the accent is still OwnTV's default, so a colour someone chose is kept.
+     */
+    suspend fun applyDefaultsV6Once(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V6_KEY, false)) return
+        if (settings.customAccent.first().isBlank() && settings.accent.first() == tv.own.owntv.core.theme.AccentColor.TEAL) {
+            settings.setCustomAccent(GuavaAccents.DEFAULT.hex)
+        }
+        p.edit().putBoolean(DEFAULTS_V6_KEY, true).apply()
+    }
 
     private const val DEFAULTS_V5_KEY = "defaults_v5"
 

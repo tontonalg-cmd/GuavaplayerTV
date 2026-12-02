@@ -56,4 +56,8 @@
     <string name="guava_entry_page_send">Send and validate</string>
     <string name="guava_entry_page_sent">Sent ✓ You can close this page.</string>
     <string name="guava_entry_page_lost">The TV is not listening any more: press OK on the field again.</string>
+    <!-- Guavaplayer accent colours (mockup 14) -->
+    <string name="guava_accent_flesh">Guava flesh</string>
+    <string name="guava_accent_pink">Guava pink</string>
+    <string name="guava_accent_raspberry">Raspberry</string>
 </resources>
