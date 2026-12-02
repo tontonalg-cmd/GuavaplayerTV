@@ -12,6 +12,8 @@ name: GuavaplayerTV
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]   # compile check of a proposed change (no Release)
   workflow_dispatch:
 
 permissions:
