@@ -281,6 +281,13 @@ fun MoviesScreen(
     val playlistMarks by vm.playlistMarks.collectAsStateWithLifecycle()
     // Separate keeps the categories on screen; Cinematic opens them as a sheet (◀, or the Categories tool).
     var categoriesOpen by remember { mutableStateOf(false) }
+    // Guavaplayer (mockups 17A–B): languages to tick in the tool row, genres to tick in a panel on the right.
+    var genresOpen by remember { mutableStateOf(false) }
+    val genresFocus = remember { FocusRequester() }
+    val guavaLangOptions by vm.guava.langOptions.collectAsStateWithLifecycle()
+    val guavaLangs by vm.guava.langs.collectAsStateWithLifecycle()
+    val guavaGenres by vm.guava.genreOptions.collectAsStateWithLifecycle()
+    val guavaOn = lockedKey == null && (guavaLangOptions.isNotEmpty() || guavaGenres.size > 1)
     var sheetHadFocus by remember { mutableStateOf(false) }
     var sortOpen by remember { mutableStateOf(false) }
     val sortFocus = remember { FocusRequester() }
@@ -615,9 +622,20 @@ fun MoviesScreen(
                     ) {
                         // Guavaplayer: the search sits in the header row, next to the title (see above).
                         VodSortTool(sortMode, selectedKey.hasFixedOrder, Modifier.focusRequester(sortFocus)) { sortOpen = true }
+                        if (guavaOn) {
+                            tv.own.owntv.guava.GuavaGenresTool(guavaGenres, onClick = {
+                                if (selectedKey != LiveKey.All) vm.select(LiveKey.All)
+                                genresOpen = true
+                            }, modifier = Modifier.focusRequester(genresFocus))
+                        }
                         StageTool(text = stringResource(R.string.content_category_browser_title), icon = OwnTVIcon.LIST, onClick = { categoriesOpen = true })
-                        Spacer(Modifier.weight(1f))
-                        StageKeyHints(listOf(playHint, optionsHint, "◀" to stringResource(R.string.content_category_browser_title)))
+                        if (guavaOn) {
+                            // The language pills take the place of the key hints (mockup 17A).
+                            tv.own.owntv.guava.GuavaLangPills(guavaLangOptions, guavaLangs, onToggle = vm::guavaToggleLang, modifier = Modifier.weight(1f))
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                            StageKeyHints(listOf(playHint, optionsHint, "◀" to stringResource(R.string.content_category_browser_title)))
+                        }
                     }
                     if (movies.itemCount == 0) {
                         tv.own.owntv.features.categorylock.CategoryEmptyState(emptyText, sealed, onEnterPin, firstItemFocus, Modifier.padding(start = fx(40), top = 60.mpx), onNavigateLeft = { openCategories() })
@@ -853,6 +871,20 @@ fun MoviesScreen(
                         .fillMaxHeight(),
                 )
             }
+        }
+
+        if (genresOpen) {
+            tv.own.owntv.guava.GuavaGenresPanel(
+                langs = guavaLangs,
+                genres = guavaGenres,
+                countText = vodCount(false, count),
+                width = fx(640),
+                onGenre = vm.guava::setGenre,
+                onAll = vm.guava::setAllGenres,
+                onOneCategory = { genresOpen = false; categoriesOpen = true },
+                onDismiss = { genresOpen = false; runCatching { genresFocus.requestFocus() } },
+                modifier = Modifier.align(Alignment.TopEnd),
+            )
         }
 
         if (categoriesOpen) {

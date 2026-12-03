@@ -129,4 +129,25 @@ object GuavaSettings {
         settings.setNavLength(tv.own.owntv.core.settings.SettingsRepository.NavLength.FULL)
         p.edit().putBoolean(DEFAULTS_V2_KEY, true).apply()
     }
+
+    // ---- Library filter (mockups 16–17): ticked languages and unticked genres, per profile and per tab. ----
+
+    private val vodChanges = MutableStateFlow(0)
+    private fun langsKey(profileId: Long, series: Boolean) = "vod_langs_${profileId}_${if (series) "s" else "m"}"
+    private fun genresOffKey(profileId: Long, series: Boolean) = "vod_genres_off_${profileId}_${if (series) "s" else "m"}"
+
+    /** null until chosen: the list then starts on French when the playlist has it. */
+    fun vodLangs(profileId: Long, series: Boolean): Set<String>? = prefs?.getStringSet(langsKey(profileId, series), null)?.toSet()
+    fun setVodLangs(profileId: Long, series: Boolean, langs: Set<String>) {
+        prefs?.edit()?.putStringSet(langsKey(profileId, series), langs)?.apply()
+        vodChanges.value++
+    }
+    fun vodGenresOff(profileId: Long, series: Boolean): Set<String> = prefs?.getStringSet(genresOffKey(profileId, series), null)?.toSet() ?: emptySet()
+    fun setVodGenresOff(profileId: Long, series: Boolean, off: Set<String>) {
+        prefs?.edit()?.putStringSet(genresOffKey(profileId, series), off)?.apply()
+        vodChanges.value++
+    }
+
+    /** Ticks on every change of the Library filter. */
+    val vodFilterChanges: Flow<Int> get() = vodChanges
 }

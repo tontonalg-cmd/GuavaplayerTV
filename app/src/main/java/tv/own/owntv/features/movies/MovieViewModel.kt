@@ -241,6 +241,30 @@ class MovieViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    // ---- Guavaplayer (mockups 16–17): languages and genres to tick, applied to "All". ----
+
+    private val guavaDb: tv.own.owntv.core.database.OwnTVDatabase by lazy {
+        org.koin.core.context.GlobalContext.get().get<tv.own.owntv.core.database.OwnTVDatabase>()
+    }
+
+    val guava = tv.own.owntv.guava.GuavaVodTabFilter(
+        scope = viewModelScope,
+        profileId = ctx.map { it.profileId }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, -1L),
+        categories = ctx.flatMapLatest { c ->
+            if (c.profileId < 0) flowOf(emptyList()) else categoryDao.observe(c.sourceIds, MediaType.MOVIE)
+        }.map { cats -> cats.map { it.id to it.name } },
+        counts = ctx.flatMapLatest { c ->
+            if (c.profileId < 0) flowOf(emptyList()) else movieDao.observeCountsByCategory(c.sourceIds.ifEmpty { listOf(-1L) })
+        }.map { rows -> rows.associate { it.categoryId to it.itemCount } },
+        series = false,
+    )
+
+    /** Ticking a language while one category is open goes back to "All", where the filter applies. */
+    fun guavaToggleLang(code: String?) {
+        guava.toggleLang(code)
+        if (_selected.value != LiveKey.All) select(LiveKey.All)
+    }
+
     /** Customizations + resolved hidden-category ids, bundled so the list pipeline takes one flow. */
     private data class CustState(val cust: SectionCustomizations, val hiddenCats: Set<Long>)
     private val custResolved: StateFlow<CustState?> = combine(customOnceRead, hiddenCategoryIds) { c, h -> c?.let { CustState(it, h) } }
@@ -442,6 +466,7 @@ class MovieViewModel(
     val movies: Flow<PagingData<MovieEntity>> = combine(
         _selected, ctx, _search.map { it.trim() }.debounce(300).distinctUntilChanged(), sortMode, _listRefresh,
     ) { key, c, query, sort, _ -> Args(key, c, query, sort) }
+        .combine(guava.allowed) { args, allowed -> args.copy(allowed = allowed) }
         .combine(custResolved.filterNotNull()) { args, cs -> args to cs }
         // Rebuild the pager when a folder gains/loses manual order: the fast-path plain
         // PagingSource doesn't observe content_order, so the switch must recreate it.
@@ -450,7 +475,10 @@ class MovieViewModel(
             // Hidden items/categories are filtered on each fresh PagingData inside the pager chain —
             // a customization change re-creates the pager (same pattern as Live TV).
             Pager(PagingConfig(pageSize = 60, prefetchDistance = 30, initialLoadSize = 90, maxSize = 300)) {
-                pagingSource(args.key, args.ctx, args.query, args.sort)
+                val allowed = args.allowed
+                if ((args.key == LiveKey.All || args.key == LiveKey.Catchup) && allowed != null) {
+                    tv.own.owntv.guava.GuavaVodFilter.movies(guavaDb, movieDao, args.ctx.sourceIds.ifEmpty { listOf(-1L) }, allowed, args.query, args.sort)
+                } else pagingSource(args.key, args.ctx, args.query, args.sort)
             }.flow.map { paging ->
                 val cust = cs.cust
                 val movedFrom = cust.movedFromOrigin
@@ -470,9 +498,23 @@ class MovieViewModel(
         }
         .cachedIn(viewModelScope)
 
-    private data class Args(val key: LiveKey, val ctx: Ctx, val query: String, val sort: SettingsRepository.SortMode)
+    private data class Args(
+        val key: LiveKey, val ctx: Ctx, val query: String, val sort: SettingsRepository.SortMode,
+        /** Guavaplayer's language/genre filter on "All"; null = off. */
+        val allowed: Set<Long>? = null,
+    )
 
-    val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds) { key, c, hidden, sealed -> countFlow(key, c, hidden, sealed) }
+    val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds, sealedCategoryIds, guava.allowed) { key, c, hidden, sealed, allowed ->
+        if ((key == LiveKey.All || key == LiveKey.Catchup) && allowed != null && c.profileId >= 0) {
+            kotlinx.coroutines.flow.flow {
+                emit(
+                    runCatching {
+                        tv.own.owntv.guava.GuavaVodFilter.count(guavaDb, "movies", c.sourceIds.ifEmpty { listOf(-1L) }, allowed - hidden - sealed)
+                    }.getOrDefault(0),
+                )
+            }
+        } else countFlow(key, c, hidden, sealed)
+    }
         .flatMapLatest { it.throttleLatest() } // Cap live COUNT re-runs during bulk sync
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
