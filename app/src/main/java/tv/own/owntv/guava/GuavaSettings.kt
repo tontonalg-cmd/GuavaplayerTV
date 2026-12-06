@@ -46,6 +46,7 @@ object GuavaSettings {
         settings: tv.own.owntv.core.settings.SettingsRepository,
         clearMetadataCache: suspend () -> Unit = {},
     ) {
+        applyDefaultsV7Once(settings)
         applyDefaultsV6Once(settings)
         applyDefaultsV5Once(settings, clearMetadataCache)
         applyDefaultsV2Once(settings)
@@ -63,6 +64,26 @@ object GuavaSettings {
     private fun epgAutoKey(sourceId: Long) = "epg_auto_$sourceId"
     fun isEpgAutoDone(sourceId: Long): Boolean = prefs?.getBoolean(epgAutoKey(sourceId), false) ?: true
     fun markEpgAutoDone(sourceId: Long) { prefs?.edit()?.putBoolean(epgAutoKey(sourceId), true)?.apply() }
+
+    /** Guavaplayer's own TMDB relay (a Cloudflare Worker holding the TMDB key); the path segment is its token. */
+    const val GUAVA_METADATA_SERVER = "https://guava-tmdb.tontonalg.workers.dev/HyssIdisfbAz6XAn"
+
+    private const val DEFAULTS_V7_KEY = "defaults_v7"
+
+    /**
+     * Seventh batch, once per install: film and series details and the trending row come through
+     * Guavaplayer's own relay, since OwnTV's shared server does not answer forks. Only when no personal
+     * TMDB key and no server of one's own are set, so someone's own choice is kept.
+     */
+    suspend fun applyDefaultsV7Once(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V7_KEY, false)) return
+        val cfg = settings.metadataConfig()
+        if (cfg.customServerUrl.isBlank() && cfg.tmdbApiKey.isBlank()) {
+            settings.setMetadataServerUrl(GUAVA_METADATA_SERVER)
+        }
+        p.edit().putBoolean(DEFAULTS_V7_KEY, true).apply()
+    }
 
     private const val DEFAULTS_V6_KEY = "defaults_v6"
 
