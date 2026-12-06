@@ -3,6 +3,7 @@ package tv.own.owntv.guava
 import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -81,8 +82,25 @@ object GuavaSettings {
         val cfg = settings.metadataConfig()
         if (cfg.customServerUrl.isBlank() && cfg.tmdbApiKey.isBlank()) {
             settings.setMetadataServerUrl(GUAVA_METADATA_SERVER)
+            rebuildTrendingSoon()
         }
         p.edit().putBoolean(DEFAULTS_V7_KEY, true).apply()
+    }
+
+    /**
+     * After an update the trending row would otherwise wait for the next catalogue sync to try the relay;
+     * this builds it once in the background for every playlist already added. A fresh install has no
+     * playlist yet, and its first sync builds the row by itself.
+     */
+    private fun rebuildTrendingSoon() {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching {
+                val koin = org.koin.core.context.GlobalContext.get()
+                val sources = koin.get<tv.own.owntv.core.database.dao.SourceDao>().observeAll().first()
+                val trending = koin.get<tv.own.owntv.core.trending.TrendingRepository>()
+                sources.forEach { source -> runCatching { trending.refresh(source.id) } }
+            }
+        }
     }
 
     private const val DEFAULTS_V6_KEY = "defaults_v6"
