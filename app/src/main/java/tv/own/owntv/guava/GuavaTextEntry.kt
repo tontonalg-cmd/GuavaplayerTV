@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -152,12 +154,31 @@ fun GuavaPhoneTypeCard(
         if (msg.done) onDone()
     }
     if (qr == null || url == null) return
+    // Bottom right of the screen, lifted above the on-screen keyboard so it never covers a key (mockup 20 A):
+    // anchored to the window, not to the field, which it used to sit on.
+    val keyboard = rememberKeyboardHeightPx()
+    val imeBottom = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)
+    val lift = maxOf(keyboard, imeBottom)
+    val margin = with(androidx.compose.ui.platform.LocalDensity.current) { 24.mpx.roundToPx() }
+    val position = remember(lift, margin) {
+        object : androidx.compose.ui.window.PopupPositionProvider {
+            override fun calculatePosition(
+                anchorBounds: androidx.compose.ui.unit.IntRect,
+                windowSize: androidx.compose.ui.unit.IntSize,
+                layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+                popupContentSize: androidx.compose.ui.unit.IntSize,
+            ) = androidx.compose.ui.unit.IntOffset(
+                x = (windowSize.width - popupContentSize.width - margin).coerceAtLeast(0),
+                y = (windowSize.height - lift - popupContentSize.height - margin).coerceAtLeast(0),
+            )
+        }
+    }
     androidx.compose.ui.window.Popup(
-        alignment = Alignment.TopEnd,
+        popupPositionProvider = position,
         properties = androidx.compose.ui.window.PopupProperties(focusable = false, clippingEnabled = false),
     ) {
         Row(
-            Modifier.padding(top = 28.mpx, end = 32.mpx).width(420.mpx)
+            Modifier.width(420.mpx)
                 .background(Color(0xF0121A17), RoundedCornerShape(18.mpx))
                 .padding(14.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
@@ -172,4 +193,25 @@ fun GuavaPhoneTypeCard(
             }
         }
     }
+}
+
+/** Height in pixels of whatever the on-screen keyboard hides at the bottom of the window, 0 when it is closed. */
+@Composable
+private fun rememberKeyboardHeightPx(): Int {
+    val view = androidx.compose.ui.platform.LocalView.current
+    var height by remember { mutableStateOf(0) }
+    DisposableEffect(view) {
+        val root = view.rootView
+        val frame = android.graphics.Rect()
+        val listener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            root.getWindowVisibleDisplayFrame(frame)
+            val hidden = root.height - frame.bottom
+            // Below a sixth of the screen it is a navigation or status bar, not a keyboard.
+            height = if (hidden > root.height / 6) hidden else 0
+        }
+        root.viewTreeObserver.addOnGlobalLayoutListener(listener)
+        listener.onGlobalLayout()
+        onDispose { root.viewTreeObserver.removeOnGlobalLayoutListener(listener) }
+    }
+    return height
 }
