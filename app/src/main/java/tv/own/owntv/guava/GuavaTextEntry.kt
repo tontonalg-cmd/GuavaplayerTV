@@ -126,3 +126,50 @@ fun GuavaTextEntryDialog(
         }
     }
 }
+
+/**
+ * Guavaplayer (mockup 19): while the keyboard is open on a text field, a small card in the top right
+ * corner with the QR code, so a phone on the same Wi-Fi can type instead. It never takes the focus
+ * (the remote stays on the keyboard); the text arrives as it is typed, and "Send and validate" on the
+ * phone calls [onDone].
+ */
+@Composable
+fun GuavaPhoneTypeCard(
+    title: String,
+    value: String,
+    password: Boolean,
+    onValueChange: (String) -> Unit,
+    onDone: () -> Unit,
+) {
+    val context = LocalContext.current
+    val url = remember { GuavaTextServer.open(context, title, value, password) }
+    DisposableEffect(Unit) { onDispose { GuavaTextServer.close() } }
+    val qr = remember(url) { url?.let { tv.own.owntv.core.companion.CompanionLink.renderQr(it, 240) } }
+    val incoming by GuavaTextServer.incoming.collectAsStateWithLifecycle()
+    LaunchedEffect(incoming) {
+        val msg = incoming ?: return@LaunchedEffect
+        onValueChange(msg.text)
+        if (msg.done) onDone()
+    }
+    if (qr == null || url == null) return
+    androidx.compose.ui.window.Popup(
+        alignment = Alignment.TopEnd,
+        properties = androidx.compose.ui.window.PopupProperties(focusable = false, clippingEnabled = false),
+    ) {
+        Row(
+            Modifier.padding(top = 28.mpx, end = 32.mpx).width(420.mpx)
+                .background(Color(0xF0121A17), RoundedCornerShape(18.mpx))
+                .padding(14.mpx),
+            horizontalArrangement = Arrangement.spacedBy(14.mpx),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.background(Color.White, RoundedCornerShape(10.mpx)).padding(6.mpx)) {
+                Image(qr.asImageBitmap(), contentDescription = null, modifier = Modifier.size(120.mpx))
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.mpx)) {
+                Text(stringResource(R.string.guava_entry_phone), style = stageText(18, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(R.string.guava_entry_phone_sub, url.removePrefix("http://")), style = stageText(14, 500), color = StageColors.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}

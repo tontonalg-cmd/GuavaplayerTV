@@ -1,3 +1,3 @@
+- Saisie de texte : le clavier s'ouvre directement, avec le QR code « taper depuis mon téléphone » en petit à côté
 - Films et Séries : choisissez une ou plusieurs langues (FR, EN…) dans la rangée en haut
 - Bouton « Genres » : cochez ou décochez Enfants, Science-fiction, Western… en français et en anglais à la fois
-- Couleur goyave dans toute l'appli
