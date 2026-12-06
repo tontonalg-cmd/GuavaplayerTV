@@ -685,7 +685,16 @@ private fun SeriesGrid(
                     Row(
                         Modifier.padding(start = fx(24), end = fx(64)).fillMaxWidth()
                             // ▼ from the toolbar returns to the title the hero shows, not the poster below the tool.
-                            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && focusCurrentTitle() }
+                            .onPreviewKeyEvent { e ->
+                                when {
+                                    e.type != KeyEventType.KeyDown -> false
+                                    e.key == Key.DirectionDown -> focusCurrentTitle()
+                                    // Guavaplayer: ▲ from the toolbar reaches the search in the header row
+                                    // (the pane's own exit rule keeps ▲ inside, so it was unreachable).
+                                    e.key == Key.DirectionUp -> runCatching { listSearchFocus.requestFocus() }.isSuccess
+                                    else -> false
+                                }
+                            }
                             .focusGroup(),
                         horizontalArrangement = Arrangement.spacedBy(10.mpx),
                         verticalAlignment = Alignment.CenterVertically,
