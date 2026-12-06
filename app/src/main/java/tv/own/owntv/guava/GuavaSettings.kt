@@ -189,4 +189,15 @@ object GuavaSettings {
 
     /** Ticks on every change of the Library filter. */
     val vodFilterChanges: Flow<Int> get() = vodChanges
+
+    // --- Phones allowed to send films and channels to this TV (mockup 21) ---
+    private const val TRUSTED_PHONES_KEY = "trusted_phones"
+    fun isTrustedPhone(deviceId: String): Boolean =
+        deviceId.isNotBlank() && (prefs?.getStringSet(TRUSTED_PHONES_KEY, null)?.contains(deviceId) == true)
+    fun trustPhone(deviceId: String) {
+        val p = prefs ?: return
+        val set = (p.getStringSet(TRUSTED_PHONES_KEY, null) ?: emptySet()).toMutableSet()
+        set += deviceId
+        p.edit().putStringSet(TRUSTED_PHONES_KEY, set).apply()
+    }
 }

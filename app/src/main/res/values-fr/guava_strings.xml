@@ -126,4 +126,12 @@
     <string name="guava_genre_top">Top / IMDb</string>
     <string name="guava_genre_saga">Sagas et collections</string>
     <string name="guava_genre_ad">Audiodescription</string>
+    <!-- Envoyer à Guavaplayer TV (mockup 21) -->
+    <string name="guava_remote_accept_title">Accepter ce téléphone ?</string>
+    <string name="guava_remote_accept_body">« %1$s » veut envoyer des films, des séries et des chaînes à cette TV.</string>
+    <string name="guava_remote_accept_yes">Toujours accepter</string>
+    <string name="guava_remote_accept_no">Refuser</string>
+    <string name="guava_remote_sent">📱 ENVOYÉ DEPUIS LE TÉLÉPHONE</string>
+    <string name="guava_remote_notfound">📱 INTROUVABLE SUR CETTE TV</string>
+    <string name="guava_remote_resume_at">%1$s · reprise à %2$s</string>
 </resources>

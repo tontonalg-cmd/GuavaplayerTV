@@ -639,6 +639,19 @@ fun OwnTVShell(
         Unit
     }
     SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { currentMultiview }, exitPlayer)
+    // Guavaplayer (mockup 21): a phone on the same Wi-Fi sends a film, an episode or a channel here.
+    tv.own.owntv.guava.GuavaRemoteHost { command ->
+        when (command) {
+            is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Movie ->
+                if (movieVm.playByIdAsync(command.movieId, command.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)
+            is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Episode ->
+                if (seriesVm.playFromHomeAsync(command.seriesId, command.episodeId, command.positionMs) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES)
+            is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Live ->
+                if (liveVm.ensurePlayingByIdAsync(command.channelId)) openFullscreen(MainSection.LIVE_TV)
+            tv.own.owntv.guava.GuavaRemoteReceiver.Command.Stop ->
+                if (playerMode != PlayerMode.NONE) exitPlayer()
+        }
+    }
     // A one-stream playlist that a download was using: core paused the download; this asks what next.
     tv.own.owntv.features.downloads.DownloadWatchPrompt(onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() })
     /**
