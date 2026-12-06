@@ -42,6 +42,9 @@ import tv.own.owntv.core.repository.SeriesRepository
  *   POST /guava/play    JSON: deviceId, device, kind (movie|episode|live), host, remoteId, name,
  *                       seriesRemoteId, seriesName, season, episode, positionMs
  *   POST /guava/stop    the phone takes the film back
+ *   POST /guava/status  JSON: deviceId, device, playing — what an accepted phone is watching (mockup 23)
+ *
+ * GET /guava/hello also says what this TV is playing, so the phone can show « libre » or « en lecture ».
  */
 object GuavaRemoteReceiver {
     const val PORT = 8125
@@ -58,6 +61,22 @@ object GuavaRemoteReceiver {
 
     /** A phone asking for the first time; the TV answers with [answer]. */
     class Approval(val deviceName: String) { internal val reply = CompletableDeferred<Boolean>() }
+
+    /** What an accepted phone said it is watching; it fades out unless the phone says it again. */
+    data class PhoneWatching(val device: String, val title: String, val until: Long)
+
+    /** What this TV is playing, from the shell; null when nothing is. */
+    @Volatile var nowPlaying: () -> String? = { null }
+
+    private val _phone = MutableStateFlow<PhoneWatching?>(null)
+    val phone: StateFlow<PhoneWatching?> = _phone.asStateFlow()
+    private const val PHONE_STATUS_TTL_MS = 100_000L
+
+    /** Drops the phone's line once it has stopped saying it is watching. */
+    fun expirePhone() {
+        val p = _phone.value ?: return
+        if (System.currentTimeMillis() > p.until) _phone.value = null
+    }
 
     /** Something to tell on screen: a film sent, or one this TV cannot find. */
     data class Notice(val sent: Boolean, val title: String, val positionMs: Long, val seq: Long)
@@ -108,6 +127,7 @@ object GuavaRemoteReceiver {
         socket = null
         job?.cancel()
         job = null
+        _phone.value = null
         answer(false)
     }
 
@@ -152,8 +172,25 @@ object GuavaRemoteReceiver {
             }
         }
         when {
-            method == "GET" && path == "/guava/hello" ->
-                send(client, 200, JSONObject().put("app", "guavaplayer-tv").put("v", 1).toString())
+            method == "GET" && path == "/guava/hello" -> {
+                val playing = runCatching { nowPlaying() }.getOrNull().orEmpty()
+                send(client, 200, JSONObject().put("app", "guavaplayer-tv").put("v", 1).put("playing", playing).toString())
+            }
+            method == "POST" && path == "/guava/status" -> {
+                val body = runCatching { JSONObject(readBody(input, length.coerceIn(0, MAX_BODY))) }.getOrNull()
+                // Only a phone already accepted: a status never asks « Accepter ce téléphone ? ».
+                if (body == null || !GuavaSettings.isTrustedPhone(body.optString("deviceId"))) {
+                    send(client, 403, status("refused"))
+                    return
+                }
+                val title = body.optString("playing").take(80)
+                _phone.value = if (title.isBlank()) null else PhoneWatching(
+                    device = body.optString("device").ifBlank { "?" }.take(40),
+                    title = title,
+                    until = System.currentTimeMillis() + PHONE_STATUS_TTL_MS,
+                )
+                send(client, 200, status("ok"))
+            }
             method == "POST" && (path == "/guava/play" || path == "/guava/stop") -> {
                 val body = runCatching { JSONObject(readBody(input, length.coerceIn(0, MAX_BODY))) }.getOrNull()
                 if (body == null) { send(client, 400, status("bad")); return }

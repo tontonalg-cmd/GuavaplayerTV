@@ -640,7 +640,17 @@ fun OwnTVShell(
     }
     SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { currentMultiview }, exitPlayer)
     // Guavaplayer (mockup 21): a phone on the same Wi-Fi sends a film, an episode or a channel here.
-    tv.own.owntv.guava.GuavaRemoteHost { command ->
+    tv.own.owntv.guava.GuavaRemoteHost(
+        // What the phone sees as « en lecture » (mockup 23): only while a player is open here.
+        nowPlaying = {
+            if (playerMode == PlayerMode.NONE) null else when (zapSource) {
+                MainSection.MOVIES -> movieVm.playingMovie.value?.name
+                MainSection.SERIES -> seriesVm.playingSeries.value?.name
+                else -> liveVm.playingChannel?.name
+            }
+        },
+        showPhone = playerMode == PlayerMode.NONE,
+    ) { command ->
         when (command) {
             is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Movie ->
                 if (movieVm.playByIdAsync(command.movieId, command.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)

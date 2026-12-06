@@ -46,7 +46,12 @@ import tv.own.owntv.ui.theme.stageText
  * [onCommand] plays (or stops) through the shell's own paths.
  */
 @Composable
-fun GuavaRemoteHost(onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit) {
+fun GuavaRemoteHost(
+    nowPlaying: () -> String?,
+    showPhone: Boolean,
+    onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit,
+) {
+    GuavaRemoteReceiver.nowPlaying = nowPlaying
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -79,6 +84,33 @@ fun GuavaRemoteHost(onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit) {
         if (shown == n) shown = null
     }
     shown?.let { NoticeBubble(it) }
+
+    // Option 4 of mockup 23: an accepted phone that is playing shows as a small orange line under the clock.
+    val phone by GuavaRemoteReceiver.phone.collectAsStateWithLifecycle()
+    LaunchedEffect(phone) {
+        while (phone != null) {
+            delay(15_000)
+            GuavaRemoteReceiver.expirePhone()
+        }
+    }
+    val watching = phone
+    if (showPhone && watching != null) PhonePill(watching)
+}
+
+@Composable
+private fun PhonePill(phone: GuavaRemoteReceiver.PhoneWatching) {
+    Popup(alignment = Alignment.TopEnd, properties = PopupProperties(focusable = false)) {
+        Text(
+            stringResource(R.string.guava_remote_phone_watching, phone.device, phone.title),
+            style = stageText(15, 700),
+            color = Color(0xFFFFD38A),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 96.mpx, end = 40.mpx).width(520.mpx)
+                .background(Color(0x29FFB020), RoundedCornerShape(16.mpx))
+                .padding(horizontal = 14.mpx, vertical = 7.mpx),
+        )
+    }
 }
 
 @Composable
