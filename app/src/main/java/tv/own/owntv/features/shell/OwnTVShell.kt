@@ -654,6 +654,13 @@ fun OwnTVShell(
                 else -> null
             }
         },
+        // A phone starts watching while this TV only shows a live preview: let it have the connection.
+        onPhoneStarted = {
+            if (playerMode == PlayerMode.NONE) {
+                liveVm.stopPreview()
+                player.stop()
+            }
+        },
     ) { command ->
         when (command) {
             is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Movie ->
@@ -662,8 +669,14 @@ fun OwnTVShell(
                 if (seriesVm.playFromHomeAsync(command.seriesId, command.episodeId, command.positionMs) && !seriesVm.externalPlayerOn.value) openFullscreen(MainSection.SERIES)
             is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Live ->
                 if (liveVm.ensurePlayingByIdAsync(command.channelId)) openFullscreen(MainSection.LIVE_TV)
-            tv.own.owntv.guava.GuavaRemoteReceiver.Command.Stop ->
+            tv.own.owntv.guava.GuavaRemoteReceiver.Command.Stop -> {
+                // The phone takes the film back: free the subscription completely. Closing the player
+                // lets the little live preview re-take the stream, so it is stopped too, just after.
                 if (playerMode != PlayerMode.NONE) exitPlayer()
+                kotlinx.coroutines.delay(600)
+                liveVm.stopPreview()
+                player.stop()
+            }
         }
     }
     // A one-stream playlist that a download was using: core paused the download; this asks what next.

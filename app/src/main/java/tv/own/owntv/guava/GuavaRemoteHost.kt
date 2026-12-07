@@ -51,6 +51,7 @@ import tv.own.owntv.ui.theme.stageText
 @Composable
 fun GuavaRemoteHost(
     nowPlaying: () -> String?,
+    onPhoneStarted: () -> Unit,
     onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit,
 ) {
     GuavaRemoteReceiver.nowPlaying = nowPlaying
@@ -89,6 +90,10 @@ fun GuavaRemoteHost(
 
     // Option 4 of mockup 23: the phone's line fades out once it stops saying it is watching.
     val phone by GuavaRemoteReceiver.phone.collectAsStateWithLifecycle()
+    // Only when the phone starts something (or changes title), not at each of its 15-second reminders.
+    val phoneTitle = phone?.title
+    val started by rememberUpdatedState(onPhoneStarted)
+    LaunchedEffect(phoneTitle) { if (phoneTitle != null) started() }
     LaunchedEffect(phone) {
         while (phone != null) {
             delay(15_000)
