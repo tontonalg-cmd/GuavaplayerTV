@@ -1082,7 +1082,7 @@
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	&quot;
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/done
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/t/
-1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/t/$code
+2	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/t/$code
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	200 OK
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	404 Not Found
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	<

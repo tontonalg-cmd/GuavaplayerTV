@@ -58,7 +58,7 @@ fun GuavaTextEntryDialog(
 ) {
     val context = LocalContext.current
     val url = remember { GuavaTextServer.open(context, title, value, password) }
-    DisposableEffect(Unit) { onDispose { GuavaTextServer.close() } }
+    DisposableEffect(url) { onDispose { GuavaTextServer.close(url) } }
     val qr = remember(url) { url?.let { tv.own.owntv.core.companion.CompanionLink.renderQr(it, 360) } }
     var fromPhone by remember { mutableStateOf(false) }
     val incoming by GuavaTextServer.incoming.collectAsStateWithLifecycle()
@@ -145,7 +145,7 @@ fun GuavaPhoneTypeCard(
 ) {
     val context = LocalContext.current
     val url = remember { GuavaTextServer.open(context, title, value, password) }
-    DisposableEffect(Unit) { onDispose { GuavaTextServer.close() } }
+    DisposableEffect(url) { onDispose { GuavaTextServer.close(url) } }
     val qr = remember(url) { url?.let { tv.own.owntv.core.companion.CompanionLink.renderQr(it, 240) } }
     val incoming by GuavaTextServer.incoming.collectAsStateWithLifecycle()
     LaunchedEffect(incoming) {

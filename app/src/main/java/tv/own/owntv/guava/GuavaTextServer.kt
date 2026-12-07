@@ -71,6 +71,12 @@ object GuavaTextServer {
     /** The TV side changed the text (typed with the remote): the page shows it on its next load. */
     fun updateCurrent(text: String) { current = text }
 
+    /** Closes the session only if it is still the one behind [url]: a field that leaves never ends the next one's. */
+    @Synchronized
+    fun close(url: String?) {
+        if (url != null && url.endsWith("/t/$code")) close()
+    }
+
     @Synchronized
     fun close() {
         runCatching { socket?.close() }
