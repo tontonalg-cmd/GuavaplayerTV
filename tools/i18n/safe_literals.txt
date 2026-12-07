@@ -1065,6 +1065,9 @@
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	trusted_phones
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	vod_genres_off_${profileId}_${if (series) "s" else "m"}
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaSettings.kt	vod_langs_${profileId}_${if (series) "s" else "m"}
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaSourceDraft.kt	/
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaSourceDraft.kt	://
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaSourceDraft.kt	http://$s
 2	protocol	app/src/main/java/tv/own/owntv/guava/GuavaTextEntry.kt	http://
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextEntry.kt	•
 6	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	\0
