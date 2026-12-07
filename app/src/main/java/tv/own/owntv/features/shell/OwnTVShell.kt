@@ -642,11 +642,16 @@ fun OwnTVShell(
     // Guavaplayer (mockup 21): a phone on the same Wi-Fi sends a film, an episode or a channel here.
     tv.own.owntv.guava.GuavaRemoteHost(
         // What the phone sees as « en lecture » (mockup 23): only while a player is open here.
+        // Any stream holding the subscription counts, the TV en direct preview with sound included.
         nowPlaying = {
-            if (playerMode == PlayerMode.NONE) null else when (zapSource) {
-                MainSection.MOVIES -> movieVm.playingMovie.value?.name
-                MainSection.SERIES -> seriesVm.playingSeries.value?.name
-                else -> liveVm.playingChannel?.name
+            when {
+                playerMode != PlayerMode.NONE -> when (zapSource) {
+                    MainSection.MOVIES -> movieVm.playingMovie.value?.name
+                    MainSection.SERIES -> seriesVm.playingSeries.value?.name
+                    else -> liveVm.playingChannel?.name
+                } ?: "…"
+                player.isPlaying.value || player.buffering.value -> liveVm.playingChannel?.name ?: "…"
+                else -> null
             }
         },
     ) { command ->
