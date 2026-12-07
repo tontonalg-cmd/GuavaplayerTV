@@ -206,6 +206,8 @@ object GuavaRemoteReceiver {
                     _notice.value = Notice(sent = false, title = title, positionMs = 0, seq = ++noticeSeq)
                     send(client, 404, status("notfound"))
                 } else {
+                    // The phone hands over: it has stopped, so its « regarde … » line goes now.
+                    _phone.value = null
                     _commands.tryEmit(command)
                     _notice.value = Notice(sent = true, title = title, positionMs = body.optLong("positionMs"), seq = ++noticeSeq)
                     send(client, 200, status("ok"))
