@@ -1081,16 +1081,21 @@
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	&gt;
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	&lt;
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	&quot;
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	'
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/done
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/t/
 2	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	/t/$code
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	200 OK
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	404 Not Found
-1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	<
+2	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	<
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	>
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	GET
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	HTTP/1.1 $status Content-Type: $type; charset=utf-8 Content-Length: ${bytes.size} Cache-Control: no-store Connection: close
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	POST
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	\\
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	\\'
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	\\\\
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	\\u003c
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	abcdefghjkmnpqrstuvwxyz23456789
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	content-length
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaTextServer.kt	guava_text_entry.html

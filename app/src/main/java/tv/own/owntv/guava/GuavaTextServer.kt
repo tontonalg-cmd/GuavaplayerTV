@@ -122,14 +122,18 @@ object GuavaTextServer {
             .replace("{{waiting}}", esc(context.getString(R.string.guava_entry_page_waiting)))
             .replace("{{hint}}", esc(context.getString(R.string.guava_entry_page_hint)))
             .replace("{{send}}", esc(context.getString(R.string.guava_entry_page_send)))
-            .replace("{{sent}}", esc(context.getString(R.string.guava_entry_page_sent)))
-            .replace("{{lost}}", esc(context.getString(R.string.guava_entry_page_lost)))
+            .replace("{{sent}}", escJs(context.getString(R.string.guava_entry_page_sent)))
+            .replace("{{lost}}", escJs(context.getString(R.string.guava_entry_page_lost)))
     }
 
     private fun fill(page: String): String = page
         .replace("{{title}}", esc(title))
         .replace("{{value}}", esc(current))
         .replace("{{type}}", if (password) "password" else "text")
+
+    // Text placed inside a '…' string of the page's script: an apostrophe ("La TV n'écoute plus") used to
+    // end the string early and stop the whole script, so nothing typed on the phone ever reached the TV.
+    private fun escJs(s: String) = s.replace("\\", "\\\\").replace("'", "\\'").replace("<", "\\u003c")
 
     private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
