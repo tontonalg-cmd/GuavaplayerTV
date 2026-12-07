@@ -640,28 +640,7 @@ fun OwnTVShell(
     }
     SealedPlaybackEffect(shellVm, liveVm, movieVm, seriesVm, player, { currentMultiview }, exitPlayer)
     // Guavaplayer (mockup 21): a phone on the same Wi-Fi sends a film, an episode or a channel here.
-    tv.own.owntv.guava.GuavaRemoteHost(
-        // What the phone sees as « en lecture » (mockup 23): only while a player is open here.
-        // Any stream holding the subscription counts, the TV en direct preview with sound included.
-        nowPlaying = {
-            when {
-                playerMode != PlayerMode.NONE -> when (zapSource) {
-                    MainSection.MOVIES -> movieVm.playingMovie.value?.name
-                    MainSection.SERIES -> seriesVm.playingSeries.value?.name
-                    else -> liveVm.playingChannel?.name
-                } ?: "…"
-                player.isPlaying.value || player.buffering.value -> liveVm.playingChannel?.name ?: "…"
-                else -> null
-            }
-        },
-        // A phone starts watching while this TV only shows a live preview: let it have the connection.
-        onPhoneStarted = {
-            if (playerMode == PlayerMode.NONE) {
-                liveVm.stopPreview()
-                player.stop()
-            }
-        },
-    ) { command ->
+    tv.own.owntv.guava.GuavaRemoteHost { command ->
         when (command) {
             is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Movie ->
                 if (movieVm.playByIdAsync(command.movieId, command.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)
@@ -670,7 +649,7 @@ fun OwnTVShell(
             is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Live ->
                 if (liveVm.ensurePlayingByIdAsync(command.channelId)) openFullscreen(MainSection.LIVE_TV)
             tv.own.owntv.guava.GuavaRemoteReceiver.Command.Stop -> {
-                // The phone takes the film back: free the subscription completely. Closing the player
+                // « Reprendre ici » on the phone: free the subscription completely. Closing the player
                 // lets the little live preview re-take the stream, so it is stopped too, just after.
                 if (playerMode != PlayerMode.NONE) exitPlayer()
                 kotlinx.coroutines.delay(600)
@@ -1529,7 +1508,6 @@ fun OwnTVShell(
                 }
             }
           }
-            val guavaPhone by tv.own.owntv.guava.GuavaRemoteReceiver.phone.collectAsStateWithLifecycle()
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 // Not on Sports: its header runs to the top right, and in a long language the pill
                 // covered its tabs.
@@ -1563,8 +1541,6 @@ fun OwnTVShell(
                 playlistDownFocusRequester = homeFirstRowFocus.takeIf { selectedSection == MainSection.HOME },
                 onPlaylistPillBounds = { playlistPillBounds = it },
                 pillBesideClock = guavaSimple && selectedSection == MainSection.HOME,
-                // Guavaplayer (mockup 24): an accepted phone that is watching, in the Continue pill's place.
-                guavaPhonePill = guavaPhone?.let { watching -> @Composable { tv.own.owntv.guava.GuavaPhonePill(watching) } },
                 modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
             // Guavaplayer simple mode: its Home has no side rail (the three tiles are the menu).

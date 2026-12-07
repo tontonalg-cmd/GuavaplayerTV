@@ -77,8 +77,6 @@ fun StageStatusCluster(
     onPlaylistPillBounds: (Rect) -> Unit = {},
     /** Guavaplayer simple Home: the profile pill sits beside the time, above the date, to free the top row. */
     pillBesideClock: Boolean = false,
-    /** Guavaplayer (mockup 24): « 📱 phone : what it watches », in the Continue pill's place while it lasts. */
-    guavaPhonePill: (@Composable () -> Unit)? = null,
 ) {
     val playlistPill: @Composable () -> Unit = {
         StagePill(
@@ -105,7 +103,6 @@ fun StageStatusCluster(
         Row(Modifier.padding(top = 6.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.Top) {
             when {
                 audioBar != null -> audioBar()
-                guavaPhonePill != null -> guavaPhonePill()
                 continuePill != null -> StagePill(
                     text = continuePill.title,
                     small = continuePill.action,

@@ -2,13 +2,11 @@ package tv.own.owntv.guava
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -21,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -49,12 +46,7 @@ import tv.own.owntv.ui.theme.stageText
  * [onCommand] plays (or stops) through the shell's own paths.
  */
 @Composable
-fun GuavaRemoteHost(
-    nowPlaying: () -> String?,
-    onPhoneStarted: () -> Unit,
-    onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit,
-) {
-    GuavaRemoteReceiver.nowPlaying = nowPlaying
+fun GuavaRemoteHost(onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -87,38 +79,6 @@ fun GuavaRemoteHost(
         if (shown == n) shown = null
     }
     shown?.let { NoticeBubble(it) }
-
-    // Option 4 of mockup 23: the phone's line fades out once it stops saying it is watching.
-    val phone by GuavaRemoteReceiver.phone.collectAsStateWithLifecycle()
-    // Only when the phone starts something (or changes title), not at each of its 15-second reminders.
-    val phoneTitle = phone?.title
-    val started by rememberUpdatedState(onPhoneStarted)
-    LaunchedEffect(phoneTitle) { if (phoneTitle != null) started() }
-    LaunchedEffect(phone) {
-        while (phone != null) {
-            delay(15_000)
-            GuavaRemoteReceiver.expirePhone()
-        }
-    }
-}
-
-/**
- * Mockup 24: what an accepted phone is watching, as a pill in the top-right row — the same shape and
- * height as the others, with an orange edge so it reads at a glance from the sofa.
- */
-@Composable
-fun GuavaPhonePill(phone: GuavaRemoteReceiver.PhoneWatching) {
-    StagePill(
-        text = phone.title,
-        small = phone.device,
-        icon = tv.own.owntv.ui.components.OwnTVIcon.PHONE,
-        onClick = {},
-        // Information only: the D-pad never stops on it.
-        modifier = Modifier.widthIn(max = 360.mpx)
-            .focusProperties { canFocus = false }
-            .border(2.mpx, Color(0xFFFFB020), RoundedCornerShape(50))
-            .background(Color(0x33FFB020), RoundedCornerShape(50)),
-    )
 }
 
 @Composable

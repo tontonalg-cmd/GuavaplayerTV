@@ -134,5 +134,4 @@
     <string name="guava_remote_sent">📱 SENT FROM THE PHONE</string>
     <string name="guava_remote_notfound">📱 NOT FOUND ON THIS TV</string>
     <string name="guava_remote_resume_at">%1$s · resume at %2$s</string>
-    <string name="guava_remote_phone_watching">📱 %1$s is watching: %2$s</string>
 </resources>

@@ -672,7 +672,6 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	vtt
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	webvtt
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	·
-2	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	…
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	activeProfileChanged profile=$pid androidTvHomeEnabled=${settings.androidTvHomeEnabled.first()}
@@ -1007,10 +1006,9 @@
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	,
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	/guava/hello
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	/guava/play
-1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	/guava/status
 2	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	/guava/stop
 1	technical	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	://
-2	technical	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	?
+1	technical	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	?
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	Bad Request
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	Forbidden
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	GET
@@ -1018,7 +1016,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	HTTP/1.1 $code $reason Content-Type: application/json; charset=utf-8 Content-Length: ${bytes.size} Cache-Control: no-store Connection: close
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	Not Found
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	OK
-2	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	POST
+1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	POST
 1	sql	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	SELECT id FROM $table WHERE sourceId IN ($inList) AND name = ? LIMIT 1
 1	sql	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	SELECT id FROM $table WHERE sourceId IN ($inList) AND remoteId = ? LIMIT 1
 1	sql	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	SELECT id FROM episodes WHERE seriesId = ? AND seasonNumber = ? AND episodeNumber = ? LIMIT 1
@@ -1027,8 +1025,8 @@
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	bad
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	channels
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	content-length
-2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	device
-2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	deviceId
+1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	device
+1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	deviceId
 1	preference-key	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	device_name
 2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	episode
 1	protocol	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	guavaplayer-tv
@@ -1039,10 +1037,9 @@
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	movies
 2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	name
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	notfound
-3	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	ok
-2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	playing
+2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	ok
 2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	positionMs
-2	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	refused
+1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	refused
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	remoteId
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	season
 1	json	app/src/main/java/tv/own/owntv/guava/GuavaRemoteReceiver.kt	series
