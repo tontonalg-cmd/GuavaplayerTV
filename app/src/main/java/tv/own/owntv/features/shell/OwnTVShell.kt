@@ -649,7 +649,6 @@ fun OwnTVShell(
                 else -> liveVm.playingChannel?.name
             }
         },
-        showPhone = playerMode == PlayerMode.NONE,
     ) { command ->
         when (command) {
             is tv.own.owntv.guava.GuavaRemoteReceiver.Command.Movie ->
@@ -1512,6 +1511,7 @@ fun OwnTVShell(
                 }
             }
           }
+            val guavaPhone by tv.own.owntv.guava.GuavaRemoteReceiver.phone.collectAsStateWithLifecycle()
             tv.own.owntv.features.shell.components.StageStatusCluster(
                 // Not on Sports: its header runs to the top right, and in a long language the pill
                 // covered its tabs.
@@ -1545,6 +1545,8 @@ fun OwnTVShell(
                 playlistDownFocusRequester = homeFirstRowFocus.takeIf { selectedSection == MainSection.HOME },
                 onPlaylistPillBounds = { playlistPillBounds = it },
                 pillBesideClock = guavaSimple && selectedSection == MainSection.HOME,
+                // Guavaplayer (mockup 24): an accepted phone that is watching, in the Continue pill's place.
+                guavaPhonePill = guavaPhone?.let { watching -> @Composable { tv.own.owntv.guava.GuavaPhonePill(watching) } },
                 modifier = Modifier.align(Alignment.TopEnd).onFocusChanged { clusterFocused = it.hasFocus }.focusGroup(),
             )
             // Guavaplayer simple mode: its Home has no side rail (the three tiles are the menu).

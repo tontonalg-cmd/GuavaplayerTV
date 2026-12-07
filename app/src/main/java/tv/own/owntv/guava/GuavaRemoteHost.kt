@@ -2,11 +2,13 @@ package tv.own.owntv.guava
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -48,7 +51,6 @@ import tv.own.owntv.ui.theme.stageText
 @Composable
 fun GuavaRemoteHost(
     nowPlaying: () -> String?,
-    showPhone: Boolean,
     onCommand: suspend (GuavaRemoteReceiver.Command) -> Unit,
 ) {
     GuavaRemoteReceiver.nowPlaying = nowPlaying
@@ -85,7 +87,7 @@ fun GuavaRemoteHost(
     }
     shown?.let { NoticeBubble(it) }
 
-    // Option 4 of mockup 23: an accepted phone that is playing shows as a small orange line under the clock.
+    // Option 4 of mockup 23: the phone's line fades out once it stops saying it is watching.
     val phone by GuavaRemoteReceiver.phone.collectAsStateWithLifecycle()
     LaunchedEffect(phone) {
         while (phone != null) {
@@ -93,24 +95,25 @@ fun GuavaRemoteHost(
             GuavaRemoteReceiver.expirePhone()
         }
     }
-    val watching = phone
-    if (showPhone && watching != null) PhonePill(watching)
 }
 
+/**
+ * Mockup 24: what an accepted phone is watching, as a pill in the top-right row — the same shape and
+ * height as the others, with an orange edge so it reads at a glance from the sofa.
+ */
 @Composable
-private fun PhonePill(phone: GuavaRemoteReceiver.PhoneWatching) {
-    Popup(alignment = Alignment.TopEnd, properties = PopupProperties(focusable = false)) {
-        Text(
-            stringResource(R.string.guava_remote_phone_watching, phone.device, phone.title),
-            style = stageText(15, 700),
-            color = Color(0xFFFFD38A),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 96.mpx, end = 40.mpx).width(520.mpx)
-                .background(Color(0x29FFB020), RoundedCornerShape(16.mpx))
-                .padding(horizontal = 14.mpx, vertical = 7.mpx),
-        )
-    }
+fun GuavaPhonePill(phone: GuavaRemoteReceiver.PhoneWatching) {
+    StagePill(
+        text = phone.title,
+        small = phone.device,
+        icon = tv.own.owntv.ui.components.OwnTVIcon.PHONE,
+        onClick = {},
+        // Information only: the D-pad never stops on it.
+        modifier = Modifier.widthIn(max = 360.mpx)
+            .focusProperties { canFocus = false }
+            .border(2.mpx, Color(0xFFFFB020), RoundedCornerShape(50))
+            .background(Color(0x33FFB020), RoundedCornerShape(50)),
+    )
 }
 
 @Composable
