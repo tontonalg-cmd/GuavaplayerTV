@@ -130,25 +130,28 @@ fun AddSourceScreen(
             when (initial?.type) {
                 SourceType.M3U -> SourceKind.M3U
                 SourceType.STALKER -> SourceKind.STALKER
-                else -> SourceKind.XTREAM
+                else -> tv.own.owntv.guava.GuavaSourceDraft.last?.takeIf { initial == null }
+                    ?.let { d -> SourceKind.entries.firstOrNull { it.name == d.kind } } ?: SourceKind.XTREAM
             },
         )
     }
-    var name by remember(initial) { mutableStateOf(initial?.name ?: "") }
-    var server by remember(initial) { mutableStateOf(if (initial != null && initial.type == SourceType.XTREAM) initial.url else "") }
-    var username by remember(initial) { mutableStateOf(initial?.username ?: "") }
-    var password by remember(initial) { mutableStateOf(initial?.password ?: "") }
-    var m3uUrl by remember(initial) { mutableStateOf(if (initial != null && initial.type == SourceType.M3U) initial.url else "") }
-    var portalUrl by remember(initial) { mutableStateOf(if (initial != null && initial.type == SourceType.STALKER) initial.url else "") }
-    var mac by remember(initial) { mutableStateOf(initial?.mac ?: "") }
+    // Guavaplayer: a new playlist reopens with what was typed before a failed import.
+    val draft = if (initial == null) tv.own.owntv.guava.GuavaSourceDraft.last else null
+    var name by remember(initial) { mutableStateOf(initial?.name ?: draft?.name ?: "") }
+    var server by remember(initial) { mutableStateOf(if (initial != null && initial.type == SourceType.XTREAM) initial.url else draft?.server ?: "") }
+    var username by remember(initial) { mutableStateOf(initial?.username ?: draft?.username ?: "") }
+    var password by remember(initial) { mutableStateOf(initial?.password ?: draft?.password ?: "") }
+    var m3uUrl by remember(initial) { mutableStateOf(if (initial != null && initial.type == SourceType.M3U) initial.url else draft?.m3uUrl ?: "") }
+    var portalUrl by remember(initial) { mutableStateOf(if (initial != null && initial.type == SourceType.STALKER) initial.url else draft?.portalUrl ?: "") }
+    var mac by remember(initial) { mutableStateOf(initial?.mac ?: draft?.mac ?: "") }
     var stalkerSerialNumber by remember(initial) { mutableStateOf(initial?.stalkerSerialNumber ?: "") }
     var stalkerDeviceId by remember(initial) { mutableStateOf(initial?.stalkerDeviceId ?: "") }
     var stalkerDeviceId2 by remember(initial) { mutableStateOf(initial?.stalkerDeviceId2 ?: "") }
     var stalkerSignature by remember(initial) { mutableStateOf(initial?.stalkerSignature ?: "") }
     var showUaPresetPicker by remember { mutableStateOf(false) }
-    var epgUrl by remember(initial) { mutableStateOf(initial?.epgUrl ?: "") }
-    var userAgent by remember(initial) { mutableStateOf(initial?.userAgent ?: "") }
-    var referer by remember(initial) { mutableStateOf(initial?.httpReferer ?: "") }
+    var epgUrl by remember(initial) { mutableStateOf(initial?.epgUrl ?: draft?.epgUrl ?: "") }
+    var userAgent by remember(initial) { mutableStateOf(initial?.userAgent ?: draft?.userAgent ?: "") }
+    var referer by remember(initial) { mutableStateOf(initial?.httpReferer ?: draft?.referer ?: "") }
     var autoRefresh by remember(initialAutoRefresh) { mutableStateOf(initialAutoRefresh) }
     var isDefault by remember(initialIsDefault) { mutableStateOf(initialIsDefault) }
     var preferHls by remember(initial) { mutableStateOf(initial?.preferHls == true) }
@@ -228,15 +231,15 @@ fun AddSourceScreen(
         return when (kind) {
             SourceKind.XTREAM -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.XTREAM,
-                url = server.trim(), username = username.trim(), password = password, userAgent = ua, httpReferer = ref,
+                url = tv.own.owntv.guava.GuavaSourceDraft.withScheme(server), username = username.trim(), password = password, userAgent = ua, httpReferer = ref,
             )
             SourceKind.M3U -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.M3U,
-                url = m3uUrl.trim(), userAgent = ua, httpReferer = ref,
+                url = tv.own.owntv.guava.GuavaSourceDraft.withScheme(m3uUrl), userAgent = ua, httpReferer = ref,
             )
             SourceKind.STALKER -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.STALKER,
-                url = portalUrl.trim(), mac = mac.trim(),
+                url = tv.own.owntv.guava.GuavaSourceDraft.withScheme(portalUrl), mac = mac.trim(),
                 stalkerSerialNumber = opt(stalkerSerialNumber),
                 stalkerDeviceId = opt(stalkerDeviceId),
                 stalkerDeviceId2 = opt(stalkerDeviceId2),
@@ -297,7 +300,7 @@ fun AddSourceScreen(
                 id = initial?.id ?: 0L,
                 name = name,
                 type = SourceType.XTREAM,
-                url = server.trim(),
+                url = tv.own.owntv.guava.GuavaSourceDraft.withScheme(server),
                 username = username.trim(),
                 password = password,
                 userAgent = userAgent.trim().takeIf { it.isNotBlank() },
@@ -426,23 +429,34 @@ fun AddSourceScreen(
     val canStart = when (kind) {
         SourceKind.XTREAM -> server.isNotBlank() && username.isNotBlank() && password.isNotBlank() && hasAnySectionOn
         SourceKind.M3U -> m3uUrl.isNotBlank()
-        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid && hasAnySectionOn
+        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(tv.own.owntv.guava.GuavaSourceDraft.withScheme(portalUrl)) && macValid && hasAnySectionOn
     }
 
     val canTest = when (kind) {
         SourceKind.XTREAM -> server.isNotBlank() && username.isNotBlank() && password.isNotBlank()
         SourceKind.M3U -> m3uUrl.isNotBlank() && !m3uUrl.startsWith("/")
-        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) && macValid
+        SourceKind.STALKER -> tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(tv.own.owntv.guava.GuavaSourceDraft.withScheme(portalUrl)) && macValid
     }
 
     // Every field is a row (label + value or placeholder, OK = keyboard); Start import sits in the
     // panel, reached with ▶ from any row.
     val submit = {
+        // Guavaplayer: "http://" added when the address has none; the form is remembered for a failed import.
+        val serverUrl = tv.own.owntv.guava.GuavaSourceDraft.withScheme(server)
+        val playlistUrl = tv.own.owntv.guava.GuavaSourceDraft.withScheme(m3uUrl)
+        val portal = tv.own.owntv.guava.GuavaSourceDraft.withScheme(portalUrl)
+        if (!editing) {
+            tv.own.owntv.guava.GuavaSourceDraft.save(
+                tv.own.owntv.guava.GuavaSourceDraft.Draft(
+                    kind.name, name, serverUrl, username, password, playlistUrl, portal, mac, epgUrl, userAgent, referer,
+                ),
+            )
+        }
         when (kind) {
-            SourceKind.XTREAM -> onStartXtream(name, server, username, password, userAgent, referer, epgUrl, autoRefresh, syncLive, syncMovies, syncSeries, isDefault, preferHls, catchupPreferHls)
-            SourceKind.M3U -> onStartM3u(name, m3uUrl, userAgent, referer, epgUrl, autoRefresh, isDefault, catchupPreferHls)
+            SourceKind.XTREAM -> onStartXtream(name, serverUrl, username, password, userAgent, referer, epgUrl, autoRefresh, syncLive, syncMovies, syncSeries, isDefault, preferHls, catchupPreferHls)
+            SourceKind.M3U -> onStartM3u(name, playlistUrl, userAgent, referer, epgUrl, autoRefresh, isDefault, catchupPreferHls)
             SourceKind.STALKER -> onStartStalker?.invoke(
-                name, portalUrl, mac, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2,
+                name, portal, mac, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2,
                 stalkerSignature, userAgent, referer, autoRefresh, isDefault, syncLive, syncMovies, syncSeries,
                 username, password,
             )

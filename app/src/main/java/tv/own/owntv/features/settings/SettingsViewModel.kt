@@ -1372,6 +1372,7 @@ class SettingsViewModel(
             importer.useProfile(pid)
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
+            tv.own.owntv.guava.GuavaSourceDraft.clear() // Guavaplayer: the form no longer needs to come back filled
             Log.d(TAG, "runImport sync success sourceId=${done.source?.id} profile=$pid")
             done.source?.let { synced ->
                 if (epgRepository.guideUrl(synced) != null) {
