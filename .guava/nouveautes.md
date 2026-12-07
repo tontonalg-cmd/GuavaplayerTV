@@ -1,6 +1,3 @@
-- Accueil : le grand carrousel des tendances (films et séries du moment présents dans votre abonnement) fonctionne de nouveau
-- Fiches des films et séries (résumés, notes, affiches) plus fiables, grâce au serveur d'informations de Guavaplayer
-- Démarrage beaucoup plus rapide sur Fire Stick : l'appli ne se fige plus au lancement
-- Saisie de texte : le clavier s'ouvre directement ; le QR code « taper depuis mon téléphone » s'affiche en bas à droite, sans cacher la recherche
-- Films et Séries : la flèche ▲ mène directement à la barre de recherche
-- Nouveau : recevez un film, un épisode ou une chaîne envoyé depuis Guavaplayer sur votre téléphone (même Wi-Fi). La première fois, la TV vous demande d'accepter le téléphone
+- Ajout d'une source : plus besoin de taper « http:// », l'appli l'ajoute toute seule (et corrige « http:/ », « http\: »…)
+- Ajout d'une source : après une erreur (mot de passe, identifiant, adresse), Retour garde tout ce qui a été tapé
+- Taper depuis son téléphone avec le QR code fonctionne de nouveau
