@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -31,7 +32,7 @@ class GuavaVodTabFilter(
                 .forEach { byLang[it] = (byLang[it] ?: 0) + (counts[id] ?: 0) }
         }
         GuavaVodFilter.orderLangs(byLang.map { (k, v) -> GuavaVodFilter.LangOption(k, v) })
-    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** Ticked languages; empty = all. Never chosen: French when the playlist has it. */
     val langs: StateFlow<Set<String>> = combine(profileId, GuavaSettings.vodFilterChanges, langOptions) { p, _, options ->
@@ -46,11 +47,11 @@ class GuavaVodTabFilter(
     /** The categories "All" keeps, or null when the filter keeps everything. */
     val allowed: StateFlow<Set<Long>?> = combine(cats, langs, genresOff) { list, l, off ->
         if (list.isEmpty()) null else GuavaVodFilter.allowedCategories(list, l, off)
-    }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, null)
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, null)
 
     val genreOptions: StateFlow<List<GuavaVodFilter.GenreOption>> = combine(cats, n, langs, genresOff) { list, counts, l, off ->
         GuavaVodFilter.genreOptions(list, counts, l, off)
-    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     fun toggleLang(code: String?) {
         val p = profileId.value
