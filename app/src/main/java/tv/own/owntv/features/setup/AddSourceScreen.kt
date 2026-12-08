@@ -39,13 +39,10 @@ import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.features.settings.SettingValue
-import tv.own.owntv.features.settings.StageAction
-import tv.own.owntv.features.settings.StageActionColumn
 import tv.own.owntv.features.settings.StageFieldRow
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.StageSettingsHeading
-import androidx.compose.ui.focus.focusProperties
 import tv.own.owntv.features.settings.SourceTestDialog
 import tv.own.owntv.features.settings.SourceTestUi
 import tv.own.owntv.core.repository.SourceTester
@@ -54,6 +51,8 @@ import tv.own.owntv.core.setup.displayText
 import tv.own.owntv.core.settings.PlaylistAutoRefresh
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.guava.GuavaAdvancedOptionsRow
+import tv.own.owntv.guava.GuavaImportButton
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.DayStepperDialog
 import tv.own.owntv.ui.components.StorageBrowser
@@ -173,6 +172,8 @@ fun AddSourceScreen(
     var showManualDaysPicker by remember { mutableStateOf(false) }
     val firstFocus = remember { FocusRequester() }
     val startImportFocus = remember { FocusRequester() }
+    // Guavaplayer (board 26): everything but the essentials is folded under « Options avancées ».
+    var showAdvanced by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
 
     // Profile-wide "hide new categories on sync" default. Written straight to
@@ -469,12 +470,11 @@ fun AddSourceScreen(
     val fieldHelp = stringResource(R.string.settings_form_field_help)
     val submitLabel = stringResource(if (editing) R.string.setup_update_source_save else R.string.setup_start_import)
     // The panel's button: only while the form can be sent, so ▶ never lands on a dead control.
-    val submitButton: @Composable () -> Unit = {
-        if (canStart) StageActionColumn(listOf(StageAction(OwnTVIcon.DOWNLOADS, submitLabel, { submit() })), back = null, first = startImportFocus)
-    }
-    val toSubmit = Modifier.focusProperties { right = startImportFocus }
-    // ▶ reaches the panel's button from any row; said in the keys while the button is there.
-    val submitHint = if (canStart) "▶" to submitLabel else null
+    // Guavaplayer (board 26): the button is no longer in the side panel (top right) but in the list,
+    // right under the essentials, where the remote arrives going down.
+    val submitButton: @Composable () -> Unit = {}
+    val toSubmit: Modifier = Modifier
+    val submitHint: Pair<String, String>? = null
     fun help(title: String, text: String, keys: List<Pair<String, String>>) =
         SettingHelp(title, text, hints = if (submitHint != null) keys.dropLast(1) + submitHint + keys.last() else keys, extra = submitButton)
     val openKeys = listOf(ok to stringResource(R.string.settings_key_open), back to parent)
@@ -587,6 +587,7 @@ fun AddSourceScreen(
                 // Only for portals that ask for a login on top of the MAC; most do not.
                 field(stringResource(R.string.settings_username_optional), username, { username = it })
                 field(stringResource(R.string.settings_password_optional), password, { password = it }, password = true)
+                if (showAdvanced) {
                 StageSettingsHeading(stringResource(R.string.setup_stalker_advanced_identity), 5)
                 field(stringResource(R.string.setup_stalker_serial_number_optional), stalkerSerialNumber, { stalkerSerialNumber = it })
                 field(stringResource(R.string.setup_stalker_device_id_optional), stalkerDeviceId, { stalkerDeviceId = it })
@@ -602,8 +603,21 @@ fun AddSourceScreen(
                     modifier = toSubmit,
                     help = help(presetTitle, stringResource(R.string.setup_device_model_preset_title), openKeys),
                 )
+                }
             }
         }
+
+        GuavaImportButton(submitLabel, canStart, { submit() }, startImportFocus)
+        val advancedChanged = userAgent.isNotBlank() || referer.isNotBlank() || preferHls || catchupPreferHls ||
+            syncLive == SyncScopeChoice.Off || syncMovies == SyncScopeChoice.Off || syncSeries == SyncScopeChoice.Off
+        val advancedTitle = stringResource(R.string.guava_advanced_options)
+        GuavaAdvancedOptionsRow(
+            open = showAdvanced,
+            changed = advancedChanged,
+            onToggle = { showAdvanced = !showAdvanced },
+            help = help(advancedTitle, stringResource(R.string.guava_advanced_options_desc), openKeys),
+        )
+        if (showAdvanced) {
 
         StageSettingsHeading(stringResource(R.string.settings_form_optional), null)
         field(stringResource(R.string.setup_user_agent_optional), userAgent, { userAgent = it }, placeholder = stringResource(R.string.setup_user_agent_example))
@@ -714,6 +728,7 @@ fun AddSourceScreen(
                 help = help(hideTitle, hideDesc, switchKeys),
             )
         }
+        } // showAdvanced
     }
       // In-app, TV-safe file picker (SAF / system file picker is missing on many TVs).
       if (showFileBrowser) {

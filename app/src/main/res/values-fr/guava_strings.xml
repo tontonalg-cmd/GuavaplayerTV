@@ -134,4 +134,14 @@
     <string name="guava_remote_sent">📱 ENVOYÉ DEPUIS LE TÉLÉPHONE</string>
     <string name="guava_remote_notfound">📱 INTROUVABLE SUR CETTE TV</string>
     <string name="guava_remote_resume_at">%1$s · reprise à %2$s</string>
+    <!-- Formulaire d'ajout de source (planche 26) : l'essentiel d'abord, le reste replié. -->
+    <string name="guava_advanced_options">Options avancées</string>
+    <string name="guava_advanced_options_desc">HLS, User-Agent, actualisation, éléments à synchroniser…</string>
+    <string name="guava_advanced_options_changed">Certaines options avancées ont été modifiées</string>
+    <string name="guava_advanced_options_hide">Masquer les options avancées</string>
+    <string name="guava_import_fill_fields">Remplis d\'abord les champs ci-dessus</string>
+    <!-- Tendances (planche 28) : la version que « Lire » ouvre. -->
+    <string name="guava_tag_vf">VF</string>
+    <string name="guava_tag_vostfr">VOSTFR</string>
+    <string name="guava_tag_vo">VO</string>
 </resources>

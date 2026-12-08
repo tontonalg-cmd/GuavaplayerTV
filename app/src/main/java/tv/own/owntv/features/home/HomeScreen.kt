@@ -876,7 +876,31 @@ private fun TrendingEyebrow(item: TrendingHomeItem, withTag: Boolean) {
             Spacer(Modifier.width(6.mpx))
             StageTag(stringResource(R.string.home_trending_in_playlist))
         }
+        // Guavaplayer (board 28): VF / VOSTFR / a clearly visible VO.
+        val kinds by tv.own.owntv.guava.GuavaTrendingVersion.kinds.collectAsStateWithLifecycle()
+        kinds[item.stableKey]?.let { kind -> GuavaVersionTag(kind) }
     }
+}
+
+/** Board 28: the version tag beside the trending rank — the VO one in solid orange, big enough to see. */
+@Composable
+private fun GuavaVersionTag(kind: tv.own.owntv.guava.GuavaTrendingVersion.Kind) {
+    val (label, fill, ink) = when (kind) {
+        tv.own.owntv.guava.GuavaTrendingVersion.Kind.VF -> Triple(R.string.guava_tag_vf, Color(0xFF2D6CDF), Color.White)
+        tv.own.owntv.guava.GuavaTrendingVersion.Kind.VOSTFR -> Triple(R.string.guava_tag_vostfr, Color(0xFF7B5CD6), Color.White)
+        tv.own.owntv.guava.GuavaTrendingVersion.Kind.VO -> Triple(R.string.guava_tag_vo, Color(0xFFFF9F1C), Color(0xFF1A0E0B))
+    }
+    val big = kind == tv.own.owntv.guava.GuavaTrendingVersion.Kind.VO
+    Spacer(Modifier.width(6.mpx))
+    Text(
+        stringResource(label),
+        style = stageText(if (big) 20 else 15, 900),
+        color = ink,
+        maxLines = 1,
+        modifier = Modifier
+            .background(fill, androidx.compose.foundation.shape.RoundedCornerShape(8.mpx))
+            .padding(horizontal = if (big) 14.mpx else 10.mpx, vertical = if (big) 5.mpx else 3.mpx),
+    )
 }
 
 /**

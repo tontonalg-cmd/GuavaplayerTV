@@ -409,7 +409,21 @@ class HomeViewModel(
      */
     private suspend fun loadHomeData(profileId: Long) {
         val previous = _uiState.value
-        val data = feed.load(profileId)
+        val loaded = feed.load(profileId)
+        // Guavaplayer (board 28): « Lire » opens the French version, else a subtitled one (VOSTFR).
+        val data = runCatching {
+            withContext(Dispatchers.IO) {
+                loaded.copy(
+                    trendingItems = tv.own.owntv.guava.GuavaTrendingVersion.refine(
+                        loaded.trendingItems,
+                        loaded.trendingPreferredLanguage,
+                        tv.own.owntv.core.repository.activeSourceIds(settings, sourceDao, profileId, MediaType.MOVIE),
+                        tv.own.owntv.core.repository.activeSourceIds(settings, sourceDao, profileId, MediaType.SERIES),
+                        movieDao, seriesDao, categoryDao,
+                    ),
+                )
+            }
+        }.getOrDefault(loaded)
         _uiState.value = HomeUiState(
             trendingItems = data.trendingItems,
             activeTrendingIndex = previous.activeTrendingIndex

@@ -134,4 +134,14 @@
     <string name="guava_remote_sent">📱 SENT FROM THE PHONE</string>
     <string name="guava_remote_notfound">📱 NOT FOUND ON THIS TV</string>
     <string name="guava_remote_resume_at">%1$s · resume at %2$s</string>
+    <!-- Add-a-source form (board 26): the essentials first, the rest folded away. -->
+    <string name="guava_advanced_options">Advanced options</string>
+    <string name="guava_advanced_options_desc">HLS, User-Agent, auto refresh, what to sync…</string>
+    <string name="guava_advanced_options_changed">Some advanced options were changed</string>
+    <string name="guava_advanced_options_hide">Hide advanced options</string>
+    <string name="guava_import_fill_fields">Fill in the fields above first</string>
+    <!-- Trending (board 28): which version « Play » opens. -->
+    <string name="guava_tag_vf">FRENCH</string>
+    <string name="guava_tag_vostfr">FRENCH SUBS</string>
+    <string name="guava_tag_vo">ORIGINAL VERSION</string>
 </resources>

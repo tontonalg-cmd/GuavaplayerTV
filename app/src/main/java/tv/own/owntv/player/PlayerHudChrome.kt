@@ -68,6 +68,8 @@ import tv.own.owntv.ui.theme.animationsOn
 internal fun TopBar(
     player: PlaybackEngine, isLive: Boolean, chips: List<String>, duration: Long,
     onBack: () -> Unit, modifier: Modifier = Modifier,
+    // Guavaplayer (board 27): the engine (MPV / EXO), shown first on live, last on films and episodes.
+    engineChip: String? = null,
     // Live only: the Now/Next guide, rendered at the far end of the same strip.
     trailing: (@Composable () -> Unit)? = null,
     // The clock. Rendered between two equal-weight halves so it lands on the true centre of the screen
@@ -90,14 +92,22 @@ internal fun TopBar(
     val episode = meta.seasonNumber != null || meta.episodeNumber != null
     val res by player.videoRes.collectAsStateWithLifecycle()
     val ultraHdBadge = !isLive && isUltraHd(res)
+    val vodDurMin = duration / 60000
     val vodSubtitle = if (isLive) {
         meta.subtitle
     } else {
+        // Guavaplayer (board 27 B): « Saison 1 · Épisode 4 · 48 min » (a film: « 2026 · 2 h 05 min »).
         buildList {
             localizedSubtitle?.takeIf { it.isNotBlank() && !(showTitleArt && episode) }?.let(::add)
             meta.seasonNumber?.let { add(stringResource(R.string.player_season_number, it)) }
+            if (meta.seasonNumber != null) meta.episodeNumber?.let { add(stringResource(R.string.player_episode_number, it)) }
+            if (!episode) meta.year?.takeIf { it.isNotBlank() }?.let(::add)
+            if (vodDurMin > 0) add(stringResource(R.string.player_duration_minutes, vodDurMin))
         }.joinToString(stringResource(R.string.content_metadata_separator)).ifBlank { null }
     }
+    // Guavaplayer: the provider's raw name (« FR - From - S01E04 - … ») cleaned for films and episodes.
+    val shownTitle = if (isLive) displayTitle else tv.own.owntv.guava.GuavaPlayerInfo.cleanTitle(displayTitle)
+    val techSeparator = stringResource(R.string.content_metadata_separator)
     Row(modifier = modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.Top) {
       // Left half. Equal weight to the right half, so [centre] sits on the real midpoint of the screen
       // rather than the midpoint of whatever space the title happened to leave over.
@@ -111,7 +121,22 @@ internal fun TopBar(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            val chipRow: @Composable () -> Unit = {
+            val vodChips: @Composable () -> Unit = {
+                    // Guavaplayer (board 27 B): one grey line, never wrapped inside a fact; « … » at the end.
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (ultraHdBadge) res?.let { UltraHdBadge(it) }
+                        val facts = if (ultraHdBadge) chips.filterNot { it == res } else chips
+                        Text(
+                            tv.own.owntv.guava.GuavaPlayerInfo.techLine(facts, engineChip, techSeparator),
+                            style = tv.own.owntv.ui.theme.stageText(20, 600),
+                            color = hudInk.copy(alpha = 0.5f),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+            }
+            val liveChips: @Composable () -> Unit = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (ultraHdBadge) res?.let { UltraHdBadge(it) }
                     val durMin = (duration / 60000)
@@ -121,14 +146,16 @@ internal fun TopBar(
                         // aspect · resolution · fps · audio — 4K already stands in its badge
                         addAll(if (ultraHdBadge) chips.filterNot { it == res } else chips)
                     }
-                    parts.forEachIndexed { i, label ->
+                    (listOfNotNull(engineChip) + parts).forEachIndexed { i, label ->
                         if (i > 0) Box(Modifier.size(3.dp).clip(CircleShape).background(hudInk.copy(alpha = 0.3f)))
-                        Text(label, style = tv.own.owntv.ui.theme.stageText(22, 700), color = hudInk.copy(alpha = 0.5f))
+                        // Guavaplayer: a fact never wraps letter by letter when space runs out.
+                        Text(label, style = tv.own.owntv.ui.theme.stageText(22, 700), color = hudInk.copy(alpha = 0.5f), maxLines = 1, softWrap = false)
                     }
                     // The LIVE badge has left the top bar: live status belongs beside the timeline that
                     // describes it, so it is now the stateful badge at the right end of the dock's band A.
                 }
             }
+            val chipRow = if (isLive) liveChips else vodChips
             // Live stacks the technical chips ABOVE the channel name; VOD keeps title-then-chips.
             if (isLive) {
                 chipRow()
@@ -165,7 +192,7 @@ internal fun TopBar(
                 }
                 // A film's art is its name; an episode keeps its own name under the show's art.
                 if (!showTitleArt || episode) {
-                    Text(displayTitle, style = tv.own.owntv.ui.theme.stageText(32, 600), color = hudInk, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(shownTitle, style = tv.own.owntv.ui.theme.stageText(32, 600), color = hudInk, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.height(2.dp))
                 chipRow()
