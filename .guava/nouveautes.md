@@ -1,7 +1,1 @@
-- Ajout d'une source : plus besoin de taper « http:// », l'appli l'ajoute toute seule (et corrige « http:/ », « http\: »…)
-- Ajout d'une source : après une erreur (mot de passe, identifiant, adresse), Retour garde tout ce qui a été tapé
-- Taper depuis son téléphone avec le QR code fonctionne de nouveau
-- Ajout d'une source : seulement l'essentiel à l'écran, avec un gros bouton « Démarrer l'importation » juste sous le mot de passe ; le reste est rangé dans « Options avancées »
-- Lecteur : la ligne d'infos sous le titre est propre (Saison · Épisode · durée, puis une ligne technique sur une seule ligne) et le titre de l'épisode n'affiche plus le nom brut du fournisseur
-- Tendances de l'accueil : « Lire » ouvre la version française quand elle existe, sinon une version sous-titrée ; une étiquette VF, VOSTFR ou VO l'indique
 - Films et Séries : à chaque ouverture de l'appli, tous les titres s'affichent de nouveau (la dernière catégorie choisie n'est plus gardée)
