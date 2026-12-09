@@ -48,6 +48,7 @@ object GuavaSettings {
         clearMetadataCache: suspend () -> Unit = {},
     ) {
         applyDefaultsV7Once(settings)
+        applyDefaultsV8Once(settings)
         applyDefaultsV6Once(settings)
         applyDefaultsV5Once(settings, clearMetadataCache)
         applyDefaultsV2Once(settings)
@@ -70,6 +71,21 @@ object GuavaSettings {
     const val GUAVA_METADATA_SERVER = "https://guava-tmdb.tontonalg.workers.dev/HyssIdisfbAz6XAn"
 
     private const val DEFAULTS_V7_KEY = "defaults_v7"
+    private const val DEFAULTS_V8_KEY = "defaults_v8"
+
+    /**
+     * Eighth batch, once per install (asked 9/12/2026): Films and Séries open on all titles each time the
+     * app starts, not on the category picked last time. A newcomer who had once opened « Historique »
+     * saw 5 films and thought the rest were gone. Live TV keeps its last category (zapping habit).
+     * Still switchable in Paramètres › Listes for whoever wants it back.
+     */
+    suspend fun applyDefaultsV8Once(settings: tv.own.owntv.core.settings.SettingsRepository) {
+        val p = prefs ?: return
+        if (p.getBoolean(DEFAULTS_V8_KEY, false)) return
+        settings.setRememberCategoryMovies(false)
+        settings.setRememberCategorySeries(false)
+        p.edit().putBoolean(DEFAULTS_V8_KEY, true).apply()
+    }
 
     /**
      * Seventh batch, once per install: film and series details and the trending row come through
